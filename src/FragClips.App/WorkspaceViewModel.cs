@@ -68,7 +68,7 @@ internal sealed partial class MainViewModel
     public bool DownloadingUpdate
     {
         get => downloadingUpdate;
-        private set { if (downloadingUpdate == value) return; downloadingUpdate = value; Changed(); Changed(nameof(CanCheckUpdates)); Changed(nameof(CanInstallUpdate)); Changed(nameof(UpdateBusy)); Changed(nameof(CanEdit)); Changed(nameof(CanOrganizeStorage)); CommandManager.InvalidateRequerySuggested(); }
+        private set { if (downloadingUpdate == value) return; downloadingUpdate = value; Changed(); Changed(nameof(CanCheckUpdates)); Changed(nameof(CanInstallUpdate)); Changed(nameof(UpdateBusy)); Changed(nameof(CanEdit)); Changed(nameof(CanConfigure)); Changed(nameof(CanOrganizeStorage)); CommandManager.InvalidateRequerySuggested(); }
     }
     public bool UpdateBusy => CheckingUpdates || DownloadingUpdate;
     public bool CanCheckUpdates => !CheckingUpdates && !DownloadingUpdate;
@@ -99,7 +99,7 @@ internal sealed partial class MainViewModel
             var sizeMb = AvailableUpdate.InstallerBytes > 0
                 ? $"{AvailableUpdate.InstallerBytes / (1024.0 * 1024.0):0.#} MB · "
                 : "";
-            var hashNote = AvailableUpdate.ExpectedSha256 is not null ? "SHA-256 verificado" : "Descarga HTTPS oficial de GitHub";
+            var hashNote = AvailableUpdate.ExpectedSha256 is not null ? "Se verificará SHA-256 al descargar" : "Descarga HTTPS oficial de GitHub";
             return $"{sizeMb}{hashNote}";
         }
     }
@@ -182,7 +182,7 @@ internal sealed partial class MainViewModel
             CommandManager.InvalidateRequerySuggested();
         }
     }
-    public bool CanEdit => !Exporting && !Busy && !DownloadingUpdate;
+    public bool CanEdit => !Exporting && !Busy && !DownloadingUpdate && !RecoveringMedia;
     public bool HasRecovery => recovery is not null;
     public bool CanUndo => history.CanUndo;
     public bool CanRedo => history.CanRedo;
@@ -312,7 +312,7 @@ internal sealed partial class MainViewModel
     private bool organizingStorage;
     private string storageStatus = "Los clips se organizan en una carpeta por juego dentro del destino. Búfer, miniaturas y diagnósticos se gestionan en los datos internos de FragClips.";
     public string StorageStatus { get => storageStatus; private set { storageStatus = value; Changed(); } }
-    public bool CanOrganizeStorage => !Busy && !Exporting && !DownloadingUpdate && !organizingStorage;
+    public bool CanOrganizeStorage => !Busy && !Exporting && !DownloadingUpdate && !RecoveringMedia && !organizingStorage;
 
     public Task OrganizeLegacyStorageAsync()
     {
@@ -367,6 +367,12 @@ internal sealed partial class MainViewModel
                     ? GitHubReleaseParser.DefaultRepository
                     : settings.UpdateRepository.Trim();
                 autoCheckUpdates = settings.AutoCheckUpdates;
+                recordingShortcut = settings.RecordingShortcut ?? new FragClips.Core.Input.Shortcut(1, 0x78);
+                showCaptureOverlay = settings.ShowCaptureOverlay;
+                captureStorageDirectory = settings.CaptureStorageDirectory;
+                Changed(nameof(CaptureStorageDirectory));
+                Changed(nameof(RecordingShortcutLabel));
+                Changed(nameof(ShowCaptureOverlay));
                 Changed(nameof(Destination));
                 Changed(nameof(SelectedEncoder));
                 Changed(nameof(SelectedAudio));
@@ -383,6 +389,7 @@ internal sealed partial class MainViewModel
                 Changed(nameof(ActiveProfileSummary));
                 UpdateStatus = $"Canal oficial: github.com/{updateRepository}";
             }
+            await RefreshAudioDevicesAsync(settings?.OutputAudioDevice, settings?.MicrophoneDevice);
         }
         catch (Exception ex) { Detail = "No se cargaron preferencias de captura: " + ex.Message; }
         finally { settingsLoaded = true; }
@@ -393,7 +400,8 @@ internal sealed partial class MainViewModel
         if (!settingsLoaded || shuttingDown) return;
         var snapshot = new AppSettings(1, Destination, SelectedEncoder.Value, SelectedAudio.Value,
             SelectedFps, BufferSeconds, ClipSeconds, SelectedCaptureFormat.Value, BitrateMbps,
-            SoundFeedback, MinimizeToTray, IncludeMicrophone, UpdateRepository.Trim(), AutoCheckUpdates);
+            SoundFeedback, MinimizeToTray, IncludeMicrophone, UpdateRepository.Trim(), AutoCheckUpdates,
+            RecordingShortcut, ShowCaptureOverlay, SelectedOutputDevice.Id, SelectedMicrophoneDevice.Id, captureStorageDirectory);
         var preceding = captureSettingsWork;
         captureSettingsWork = PersistAsync();
         async Task PersistAsync()
@@ -410,7 +418,8 @@ internal sealed partial class MainViewModel
         {
             var settings = new AppSettings(1, Destination, SelectedEncoder.Value, SelectedAudio.Value,
                 SelectedFps, BufferSeconds, ClipSeconds, SelectedCaptureFormat.Value, BitrateMbps,
-                SoundFeedback, MinimizeToTray, IncludeMicrophone, UpdateRepository.Trim(), AutoCheckUpdates);
+                SoundFeedback, MinimizeToTray, IncludeMicrophone, UpdateRepository.Trim(), AutoCheckUpdates,
+                RecordingShortcut, ShowCaptureOverlay, SelectedOutputDevice.Id, SelectedMicrophoneDevice.Id, captureStorageDirectory);
             await Task.Run(() => SettingsFiles.Save(Path.Combine(DataDirectory, "capture.json"), settings));
         }
         catch (Exception ex) { Detail = "No se guardaron preferencias de captura: " + ex.Message; }
@@ -423,9 +432,8 @@ internal sealed partial class MainViewModel
         Changed(nameof(SelectedSort));
         try
         {
-            // Clean orphaned temporary partials/buffers from internal sessions (and any legacy session-* dirs) without touching saved clips.
-            _ = await Task.Run(() => ReplayStore.ReconcileOrphans(Path.Combine(DataDirectory, "sessions")));
-            _ = await Task.Run(() => ReplayStore.ReconcileOrphans(Destination));
+            // Retain interrupted media until explicitly recovered. Age does not prove a session is abandoned.
+            await ScanRecoveryAsync();
 
             library = await Task.Run(() => new LibraryStore(Path.Combine(DataDirectory, "library.db")));
             recovery = await Task.Run(() => File.Exists(AutosavePath) ? ProjectFiles.Load(AutosavePath) : null);
@@ -929,7 +937,7 @@ internal sealed partial class MainViewModel
     public async Task DownloadAndInstallUpdateAsync()
     {
         if (AvailableUpdate is not { } release || DownloadingUpdate) return;
-        if (Busy || Exporting)
+        if (Busy || Exporting || RecoveringMedia)
         {
             UpdateStatus = "Detén la captura o espera a que termine la exportación antes de instalar la actualización.";
             return;

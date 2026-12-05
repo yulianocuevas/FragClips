@@ -6,10 +6,13 @@ public enum CaptureAudioMode { None, Process, System }
 /// <summary>Limits of the bounded capture experiment, not product limits.</summary>
 public sealed record CaptureRequest(
     CaptureSourceKind Source, ulong WindowHandle, CaptureAudioMode Audio,
-    bool Microphone, string Encoder, int Seconds, int Fps, uint ExpectedProcessId=0, int FixtureWidth=960,int FixtureHeight=540)
+    bool Microphone, string Encoder, int Seconds, int Fps, uint ExpectedProcessId=0, int FixtureWidth=960,int FixtureHeight=540,
+    string OutputAudioDevice="", string MicrophoneDevice="")
 {
     public void Validate()
     {
+        if (OutputAudioDevice is null || MicrophoneDevice is null || OutputAudioDevice.Length > 1024 || MicrophoneDevice.Length > 1024 ||
+            OutputAudioDevice.Any(char.IsControl) || MicrophoneDevice.Any(char.IsControl)) throw new ArgumentException("Identificador de audio inválido.");
         if (!Enum.IsDefined(Source) || !Enum.IsDefined(Audio))
             throw new ArgumentException("Fuente o modo de audio desconocidos.");
         if (Seconds is < 1 or > 30 || Fps is not (15 or 30 or 60 or 120) || (Source == CaptureSourceKind.Fixture && Fps == 120))

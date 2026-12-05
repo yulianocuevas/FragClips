@@ -139,6 +139,7 @@ CaptureSource::CaptureSource(HWND window, bool nv12, int fps, uint64_t adapterLu
                 state->sequence = ++state->received;
                 state->frameReady.notify_all();
             } catch (...) {
+                state->failed.store(true);
                 state->closed.store(true);
                 state->frameReady.notify_all();
             }

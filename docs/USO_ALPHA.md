@@ -45,3 +45,17 @@ Pendientes: pruebas con juegos reales/anti-cheat/fullscreen exclusivo y AMD fís
 - **Búfer circular (Instant Replay):** grabación continua temporal que borra lo más antiguo automáticamente para guardar solo los últimos segundos o minutos cuando pulsas tu atajo.
 - **Fotograma clave (*keyframe*) y bloque (*GOP*):** punto de inicio completo del video cada 2 segundos; al guardar un clip rápido, el inicio se ajusta a ese punto y puede incluir hasta 2 segundos extra al principio (*preroll*).
 - **Reconciliación al arranque:** comprobación automática al abrir FragClips que añade a tu biblioteca los clips confirmados de sesiones anteriores y limpia archivos temporales incompletos si la app se cerró de golpe.
+
+## Grabación continua y recuperación (0.2)
+
+Inicia el búfer sobre la fuente elegida y pulsa Grabar sesión, o Alt+F9 si Windows aceptó ese atajo. Puedes cambiarlo en Atajos y sistema. Se mantiene el guardado de clips con su atajo independiente. El inicio del archivo espera al siguiente keyframe, hasta aproximadamente 2 s; finalizar espera el segmento necesario y produce un MP4 en la carpeta del juego. El trabajo se limita a 32 GiB y conserva reserva para cerrar el archivo. No se anuncia capacidad ilimitada.
+
+Ajustes permite seleccionar salida/micrófono. El predeterminado se fija al iniciar la sesión; si desconecta se reintenta el mismo dispositivo y se indica silencio temporal. No se pasa a otro micrófono. No se verificaron desconexiones físicas de todos los modelos en esta entrega.
+
+Activa Mostrar indicador sobre el juego si quieres el estado en una ventana aparte. No roba el foco ni inyecta código. Pantalla completa exclusiva puede ocultarlo. Alt+Tab oculta el indicador si el juego deja de estar en primer plano; se conserva la fuente seleccionada.
+
+Después de un fallo, Ajustes ofrece recuperar elementos reconocidos y no bloqueados. Conserva los segmentos originales y valida los MP4 antes de indexar. Un fragmento abierto se recupera como vídeo sin audio y se identifica en su nombre. Si el archivo es ilegible se informa el fallo; no se publica material corrupto como guardado correcto.
+
+En Almacenamiento local puedes elegir otra unidad para búfer y grabaciones temporales. Se crea FragClips-Cache; no modifica el destino de clips ni mueve sesiones anteriores. Recupera elementos pendientes antes de cambiar esta ubicación. Liberar espacio nunca borra clips guardados automáticamente. Si la unidad del sistema está llena, libera espacio antes de instalar o actualizar: Windows Installer y la configuración necesitan escribir en ella.
+
+Esta alpha no tiene firma de código, por elección del usuario. Los avisos y el enlace a las fuentes de FFmpeg se abren desde Ajustes. La instalación desde actualizaciones requiere confirmación.

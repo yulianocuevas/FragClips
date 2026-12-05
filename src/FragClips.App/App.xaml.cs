@@ -33,6 +33,8 @@ public partial class App : Application
         }
 
         base.OnStartup(e);
+        AccessibilityTheme.Apply(Resources, SystemParameters.HighContrast);
+        SystemParameters.StaticPropertyChanged += OnSystemAppearanceChanged;
 
         var startInBackground = e.Args.Any(a =>
             a.Equals("--background", StringComparison.OrdinalIgnoreCase)
@@ -64,10 +66,16 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        SystemParameters.StaticPropertyChanged -= OnSystemAppearanceChanged;
         signalCts?.Cancel();
         signalCts?.Dispose();
         showSignal?.Dispose();
         instance?.Dispose();
         base.OnExit(e);
+    }
+    private void OnSystemAppearanceChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SystemParameters.HighContrast))
+            Dispatcher.BeginInvoke(() => AccessibilityTheme.Apply(Resources, SystemParameters.HighContrast));
     }
 }

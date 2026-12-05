@@ -26,6 +26,7 @@
   <SolidColorBrush x:Key="ScrollThumb" Color="#32323F"/>
   <SolidColorBrush x:Key="ScrollThumbHover" Color="#4A4A5C"/>
   <SolidColorBrush x:Key="Text" Color="#F4F4F6"/>
+  <SolidColorBrush x:Key="PrimaryText" Color="White"/>
   <SolidColorBrush x:Key="Muted" Color="#9898A6"/>
   <SolidColorBrush x:Key="Placeholder" Color="#646473"/>
   <SolidColorBrush x:Key="Accent" Color="#A78BFA"/>
@@ -55,11 +56,11 @@
 
   <!-- Typography -->
   <Style TargetType="TextBlock">
-    <Setter Property="Foreground" Value="{StaticResource Text}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
     <Setter Property="TextWrapping" Value="Wrap"/>
   </Style>
   <Style x:Key="Label" TargetType="TextBlock">
-    <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
     <Setter Property="FontSize" Value="11"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="Margin" Value="0,0,0,4"/>
@@ -67,46 +68,46 @@
   <Style x:Key="Heading" TargetType="TextBlock">
     <Setter Property="FontSize" Value="21"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
-    <Setter Property="Foreground" Value="{StaticResource Text}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
   </Style>
   <Style x:Key="SectionTitle" TargetType="TextBlock">
     <Setter Property="FontSize" Value="14.5"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
-    <Setter Property="Foreground" Value="{StaticResource Text}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
   </Style>
   <Style x:Key="SettingTitle" TargetType="TextBlock">
     <Setter Property="FontSize" Value="13"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
-    <Setter Property="Foreground" Value="{StaticResource Text}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
   </Style>
   <Style x:Key="SettingDesc" TargetType="TextBlock">
     <Setter Property="FontSize" Value="11.5"/>
-    <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
     <Setter Property="Margin" Value="0,2,0,0"/>
   </Style>
   <Style x:Key="TabularCounter" TargetType="TextBlock">
-    <Setter Property="Foreground" Value="{StaticResource Text}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
     <Setter Property="FontSize" Value="19"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
     <Setter Property="TextWrapping" Value="NoWrap"/>
   </Style>
   <Style x:Key="Panel" TargetType="Border">
-    <Setter Property="Background" Value="{StaticResource Card}"/>
-    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+    <Setter Property="Background" Value="{DynamicResource Card}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="CornerRadius" Value="10"/>
     <Setter Property="Padding" Value="14"/>
   </Style>
   <Style x:Key="InsetTile" TargetType="Border">
-    <Setter Property="Background" Value="{StaticResource CardElevated}"/>
-    <Setter Property="BorderBrush" Value="{StaticResource LineSubtle}"/>
+    <Setter Property="Background" Value="{DynamicResource CardElevated}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource LineSubtle}"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="CornerRadius" Value="8"/>
     <Setter Property="Padding" Value="10,8"/>
   </Style>
   <Style x:Key="Keycap" TargetType="Border">
-    <Setter Property="Background" Value="{StaticResource Canvas}"/>
+    <Setter Property="Background" Value="{DynamicResource Canvas}"/>
     <Setter Property="BorderBrush" Value="#2E2E3B"/>
     <Setter Property="BorderThickness" Value="1,1,1,2"/>
     <Setter Property="CornerRadius" Value="6"/>
@@ -124,9 +125,9 @@
     <Setter Property="Padding" Value="12,7"/>
     <Setter Property="Margin" Value="0,3,6,3"/>
     <Setter Property="MinHeight" Value="34"/>
-    <Setter Property="Background" Value="{StaticResource Input}"/>
-    <Setter Property="Foreground" Value="{StaticResource Text}"/>
-    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+    <Setter Property="Background" Value="{DynamicResource Input}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="FontSize" Value="12.5"/>
@@ -138,21 +139,21 @@
             <Border x:Name="Chrome" CornerRadius="7" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
             </Border>
-            <Border x:Name="FocusRing" CornerRadius="7" BorderBrush="{StaticResource BrandViolet}" BorderThickness="1.5" Visibility="Collapsed" IsHitTestVisible="False"/>
+            <Border x:Name="FocusRing" CornerRadius="7" BorderBrush="{DynamicResource BrandViolet}" BorderThickness="1.5" Visibility="Collapsed" IsHitTestVisible="False"/>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource InputHover}"/>
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource InputHover}"/>
               <Setter TargetName="Chrome" Property="BorderBrush" Value="#3A3A4A"/>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
               <Setter TargetName="Chrome" Property="Opacity" Value="0.82"/>
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource DisabledSurface}"/>
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource LineSubtle}"/>
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource DisabledSurface}"/>
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource LineSubtle}"/>
               <Setter TargetName="Chrome" Property="Opacity" Value="0.45"/>
-              <Setter Property="Foreground" Value="{StaticResource DisabledText}"/>
+              <Setter Property="Foreground" Value="{DynamicResource DisabledText}"/>
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
               <Setter TargetName="FocusRing" Property="Visibility" Value="Visible"/>
@@ -164,9 +165,9 @@
   </Style>
 
   <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-    <Setter Property="Background" Value="{StaticResource PrimaryGradient}"/>
-    <Setter Property="Foreground" Value="White"/>
-    <Setter Property="BorderBrush" Value="{StaticResource PrimaryBorder}"/>
+    <Setter Property="Background" Value="{DynamicResource PrimaryGradient}"/>
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBorder}"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="Template">
       <Setter.Value>
@@ -179,17 +180,17 @@
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource PrimaryGradientHover}"/>
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource Accent}"/>
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource PrimaryGradientHover}"/>
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Accent}"/>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
               <Setter TargetName="Chrome" Property="Opacity" Value="0.86"/>
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource DisabledSurface}"/>
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource LineSubtle}"/>
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource DisabledSurface}"/>
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource LineSubtle}"/>
               <Setter TargetName="Chrome" Property="Opacity" Value="0.45"/>
-              <Setter Property="Foreground" Value="{StaticResource DisabledText}"/>
+              <Setter Property="Foreground" Value="{DynamicResource DisabledText}"/>
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
               <Setter TargetName="FocusRing" Property="Visibility" Value="Visible"/>
@@ -201,9 +202,9 @@
   </Style>
 
   <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-    <Setter Property="Background" Value="{StaticResource Input}"/>
-    <Setter Property="Foreground" Value="{StaticResource Danger}"/>
-    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+    <Setter Property="Background" Value="{DynamicResource Input}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Danger}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
@@ -211,21 +212,21 @@
             <Border x:Name="Chrome" CornerRadius="7" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
             </Border>
-            <Border x:Name="FocusRing" CornerRadius="7" BorderBrush="{StaticResource Danger}" BorderThickness="1.5" Visibility="Collapsed" IsHitTestVisible="False"/>
+            <Border x:Name="FocusRing" CornerRadius="7" BorderBrush="{DynamicResource Danger}" BorderThickness="1.5" Visibility="Collapsed" IsHitTestVisible="False"/>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource DangerHoverSurface}"/>
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource Danger}"/>
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource DangerHoverSurface}"/>
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Danger}"/>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
               <Setter TargetName="Chrome" Property="Opacity" Value="0.82"/>
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource DisabledSurface}"/>
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource LineSubtle}"/>
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource DisabledSurface}"/>
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource LineSubtle}"/>
               <Setter TargetName="Chrome" Property="Opacity" Value="0.40"/>
-              <Setter Property="Foreground" Value="{StaticResource DisabledText}"/>
+              <Setter Property="Foreground" Value="{DynamicResource DisabledText}"/>
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
               <Setter TargetName="FocusRing" Property="Visibility" Value="Visible"/>
@@ -250,8 +251,8 @@
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource CloseHover}"/>
-              <Setter Property="Foreground" Value="White"/>
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource CloseHover}"/>
+              <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
               <Setter TargetName="Chrome" Property="Opacity" Value="0.82"/>
@@ -264,7 +265,7 @@
 
   <!-- Sidebar Navigation (Neutral active surface + crisp 3px electric violet left bar) -->
   <Style x:Key="Navigation" TargetType="RadioButton">
-    <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="Margin" Value="8,2"/>
     <Setter Property="Padding" Value="12,9"/>
@@ -276,7 +277,7 @@
         <ControlTemplate TargetType="RadioButton">
           <Border x:Name="Chrome" CornerRadius="8" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="Transparent">
             <Grid>
-              <Border x:Name="Indicator" Width="3" Height="16" CornerRadius="1.5" Background="{StaticResource BrandViolet}"
+              <Border x:Name="Indicator" Width="3" Height="16" CornerRadius="1.5" Background="{DynamicResource BrandViolet}"
                       HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0,0,0" Visibility="Collapsed"/>
               <ContentPresenter Margin="{TemplateBinding Padding}"/>
             </Grid>
@@ -286,14 +287,14 @@
               <Setter TargetName="Chrome" Property="Background" Value="#181822"/>
               <Setter TargetName="Chrome" Property="BorderBrush" Value="#272734"/>
               <Setter TargetName="Indicator" Property="Visibility" Value="Visible"/>
-              <Setter Property="Foreground" Value="{StaticResource Text}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Text}"/>
               <Setter Property="FontWeight" Value="SemiBold"/>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource HoverSurface}"/>
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource HoverSurface}"/>
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource BrandViolet}"/>
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource BrandViolet}"/>
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -303,10 +304,10 @@
 
   <!-- TextBox with native Tag placeholder support -->
   <Style TargetType="TextBox">
-    <Setter Property="Background" Value="{StaticResource Input}"/>
-    <Setter Property="Foreground" Value="{StaticResource Text}"/>
-    <Setter Property="CaretBrush" Value="{StaticResource BrandViolet}"/>
-    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+    <Setter Property="Background" Value="{DynamicResource Input}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+    <Setter Property="CaretBrush" Value="{DynamicResource BrandViolet}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="Padding" Value="10,7"/>
     <Setter Property="Margin" Value="0,3,0,8"/>
@@ -318,7 +319,7 @@
           <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7">
             <Grid>
               <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
-              <TextBlock x:Name="PlaceholderText" Text="{TemplateBinding Tag}" Foreground="{StaticResource Placeholder}"
+              <TextBlock x:Name="PlaceholderText" Text="{TemplateBinding Tag}" Foreground="{DynamicResource Placeholder}"
                          Margin="{TemplateBinding Padding}" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"
                          TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
             </Grid>
@@ -328,10 +329,10 @@
               <Setter TargetName="PlaceholderText" Property="Visibility" Value="Visible"/>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource InputHover}"/>
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource InputHover}"/>
             </Trigger>
             <Trigger Property="IsKeyboardFocusWithin" Value="True">
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource BrandViolet}"/>
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource BrandViolet}"/>
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Opacity" Value="0.45"/>
@@ -345,11 +346,11 @@
   <!-- ComboBox -->
   <Style TargetType="ComboBox">
     <Setter Property="Margin" Value="0,3,0,8"/>
-    <Setter Property="Foreground" Value="{StaticResource Text}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
     <Setter Property="MinHeight" Value="34"/>
     <Setter Property="FontSize" Value="12.5"/>
-    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
-    <Setter Property="Background" Value="{StaticResource Input}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+    <Setter Property="Background" Value="{DynamicResource Input}"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ComboBox">
@@ -357,10 +358,10 @@
             <ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen,RelativeSource={RelativeSource TemplatedParent},Mode=TwoWay}">
               <ToggleButton.Template>
                 <ControlTemplate TargetType="ToggleButton">
-                  <Border x:Name="Chrome" Background="{StaticResource Input}" BorderBrush="{Binding BorderBrush,RelativeSource={RelativeSource AncestorType=ComboBox}}" BorderThickness="1" CornerRadius="7"/>
+                  <Border x:Name="Chrome" Background="{DynamicResource Input}" BorderBrush="{Binding BorderBrush,RelativeSource={RelativeSource AncestorType=ComboBox}}" BorderThickness="1" CornerRadius="7"/>
                   <ControlTemplate.Triggers>
                     <Trigger Property="IsMouseOver" Value="True">
-                      <Setter TargetName="Chrome" Property="Background" Value="{StaticResource InputHover}"/>
+                      <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource InputHover}"/>
                       <Setter TargetName="Chrome" Property="BorderBrush" Value="#3A3A4A"/>
                     </Trigger>
                   </ControlTemplate.Triggers>
@@ -368,9 +369,9 @@
               </ToggleButton.Template>
             </ToggleButton>
             <ContentPresenter IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" Margin="10,6,28,6" VerticalAlignment="Center"/>
-            <TextBlock IsHitTestVisible="False" Text="&#xE70D;" Style="{StaticResource Icon}" FontSize="10" HorizontalAlignment="Right" Margin="0,0,10,0" Foreground="{StaticResource Muted}"/>
+            <TextBlock IsHitTestVisible="False" Text="&#xE70D;" Style="{StaticResource Icon}" FontSize="10" HorizontalAlignment="Right" Margin="0,0,10,0" Foreground="{DynamicResource Muted}"/>
             <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
-              <Border Background="{StaticResource CardElevated}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Padding="4" MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}">
+              <Border Background="{DynamicResource CardElevated}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="4" MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}">
                 <ScrollViewer MaxHeight="280" CanContentScroll="True">
                   <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
                 </ScrollViewer>
@@ -382,7 +383,7 @@
               <Setter Property="Opacity" Value="0.45"/>
             </Trigger>
             <Trigger Property="IsKeyboardFocusWithin" Value="True">
-              <Setter Property="BorderBrush" Value="{StaticResource BrandViolet}"/>
+              <Setter Property="BorderBrush" Value="{DynamicResource BrandViolet}"/>
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -391,7 +392,7 @@
   </Style>
 
   <Style TargetType="ComboBoxItem">
-    <Setter Property="Foreground" Value="{StaticResource Text}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
     <Setter Property="Padding" Value="10,7"/>
     <Setter Property="FontSize" Value="12.5"/>
     <Setter Property="Template">
@@ -402,10 +403,10 @@
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsHighlighted" Value="True">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource HoverSurface}"/>
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource HoverSurface}"/>
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
-              <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
               <Setter Property="FontWeight" Value="SemiBold"/>
             </Trigger>
           </ControlTemplate.Triggers>
@@ -416,7 +417,7 @@
 
   <!-- CheckBox (Standard) -->
   <Style TargetType="CheckBox">
-    <Setter Property="Foreground" Value="{StaticResource Text}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
     <Setter Property="Template">
@@ -424,17 +425,17 @@
         <ControlTemplate TargetType="CheckBox">
           <StackPanel Orientation="Horizontal">
             <Grid Width="17" Height="17" Margin="0,0,9,0" VerticalAlignment="Center">
-              <Border x:Name="Box" Background="{StaticResource Input}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4">
-                <TextBlock x:Name="Check" Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="10.5" Foreground="White" HorizontalAlignment="Center" Visibility="Collapsed"/>
+              <Border x:Name="Box" Background="{DynamicResource Input}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="4">
+                <TextBlock x:Name="Check" Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="10.5" Foreground="{DynamicResource PrimaryText}" HorizontalAlignment="Center" Visibility="Collapsed"/>
               </Border>
-              <Border x:Name="FocusRing" BorderBrush="{StaticResource BrandViolet}" BorderThickness="1.5" CornerRadius="4" Visibility="Collapsed"/>
+              <Border x:Name="FocusRing" BorderBrush="{DynamicResource BrandViolet}" BorderThickness="1.5" CornerRadius="4" Visibility="Collapsed"/>
             </Grid>
             <ContentPresenter VerticalAlignment="Center"/>
           </StackPanel>
           <ControlTemplate.Triggers>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Box" Property="Background" Value="{StaticResource Purple}"/>
-              <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource BrandViolet}"/>
+              <Setter TargetName="Box" Property="Background" Value="{DynamicResource Purple}"/>
+              <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource BrandViolet}"/>
               <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
@@ -451,7 +452,7 @@
 
   <!-- Pro ToggleSwitch Style (Linear / NVIDIA App / Discord pill switch preserving native CheckBox bindings & UIA) -->
   <Style x:Key="ToggleSwitch" TargetType="CheckBox">
-    <Setter Property="Foreground" Value="{StaticResource Text}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
     <Setter Property="VerticalAlignment" Value="Center"/>
@@ -462,18 +463,18 @@
             <Border x:Name="Track" Width="40" Height="22" CornerRadius="11" Background="#262630" BorderBrush="#343444" BorderThickness="1">
               <Ellipse x:Name="Thumb" Width="16" Height="16" Fill="#D4D4DC" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0"/>
             </Border>
-            <Border x:Name="FocusRing" Width="44" Height="26" CornerRadius="13" BorderBrush="{StaticResource BrandViolet}" BorderThickness="1.5"
+            <Border x:Name="FocusRing" Width="44" Height="26" CornerRadius="13" BorderBrush="{DynamicResource BrandViolet}" BorderThickness="1.5"
                     Margin="-2" Visibility="Collapsed" IsHitTestVisible="False"/>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Track" Property="Background" Value="{StaticResource Purple}"/>
-              <Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource BrandViolet}"/>
+              <Setter TargetName="Track" Property="Background" Value="{DynamicResource Purple}"/>
+              <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource BrandViolet}"/>
               <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
               <Setter TargetName="Thumb" Property="Fill" Value="White"/>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource Accent}"/>
+              <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Accent}"/>
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
               <Setter TargetName="FocusRing" Property="Visibility" Value="Visible"/>
@@ -489,33 +490,33 @@
 
   <!-- Star Filter Toggle Chip (for Library Favorites) -->
   <Style x:Key="FilterChipCheckBox" TargetType="CheckBox">
-    <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
     <Setter Property="MinHeight" Value="34"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="CheckBox">
-          <Border x:Name="Chrome" Background="{StaticResource Input}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="7" Padding="11,6">
+          <Border x:Name="Chrome" Background="{DynamicResource Input}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="7" Padding="11,6">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-              <TextBlock x:Name="StarIcon" Text="&#xE734;" Style="{StaticResource Icon}" FontSize="12.5" Foreground="{StaticResource Muted}" Margin="0,0,6,0"/>
+              <TextBlock x:Name="StarIcon" Text="&#xE734;" Style="{StaticResource Icon}" FontSize="12.5" Foreground="{DynamicResource Muted}" Margin="0,0,6,0"/>
               <ContentPresenter VerticalAlignment="Center"/>
             </StackPanel>
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource SelectionSurface}"/>
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource SelectionBorder}"/>
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource SelectionSurface}"/>
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource SelectionBorder}"/>
               <Setter TargetName="StarIcon" Property="Text" Value="&#xE735;"/>
-              <Setter TargetName="StarIcon" Property="Foreground" Value="{StaticResource Warning}"/>
-              <Setter Property="Foreground" Value="{StaticResource Text}"/>
+              <Setter TargetName="StarIcon" Property="Foreground" Value="{DynamicResource Warning}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Text}"/>
               <Setter Property="FontWeight" Value="SemiBold"/>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource InputHover}"/>
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource InputHover}"/>
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource BrandViolet}"/>
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource BrandViolet}"/>
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -525,7 +526,7 @@
 
   <!-- Slider -->
   <Style TargetType="Slider">
-    <Setter Property="Foreground" Value="{StaticResource BrandViolet}"/>
+    <Setter Property="Foreground" Value="{DynamicResource BrandViolet}"/>
     <Setter Property="VerticalAlignment" Value="Center"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="Template">
@@ -538,7 +539,7 @@
                 <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
                   <RepeatButton.Template>
                     <ControlTemplate TargetType="RepeatButton">
-                      <Border Height="4" CornerRadius="2" Background="{StaticResource BrandViolet}" VerticalAlignment="Center"/>
+                      <Border Height="4" CornerRadius="2" Background="{DynamicResource BrandViolet}" VerticalAlignment="Center"/>
                     </ControlTemplate>
                   </RepeatButton.Template>
                 </RepeatButton>
@@ -550,7 +551,7 @@
                 <Thumb Width="13" Height="13">
                   <Thumb.Template>
                     <ControlTemplate TargetType="Thumb">
-                      <Ellipse Fill="White" Stroke="{StaticResource BrandViolet}" StrokeThickness="2"/>
+                      <Ellipse Fill="White" Stroke="{DynamicResource BrandViolet}" StrokeThickness="2"/>
                     </ControlTemplate>
                   </Thumb.Template>
                 </Thumb>
@@ -565,7 +566,7 @@
   <!-- ProgressBar -->
   <Style TargetType="ProgressBar">
     <Setter Property="Height" Value="3"/>
-    <Setter Property="Foreground" Value="{StaticResource BrandViolet}"/>
+    <Setter Property="Foreground" Value="{DynamicResource BrandViolet}"/>
     <Setter Property="Background" Value="#20202A"/>
     <Setter Property="BorderThickness" Value="0"/>
   </Style>
@@ -573,13 +574,13 @@
   <!-- ListBox -->
   <Style TargetType="ListBox">
     <Setter Property="Background" Value="Transparent"/>
-    <Setter Property="Foreground" Value="{StaticResource Text}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
     <Setter Property="BorderThickness" Value="0"/>
     <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
   </Style>
 
   <Style TargetType="ListBoxItem">
-    <Setter Property="Foreground" Value="{StaticResource Text}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
     <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
     <Setter Property="Padding" Value="8"/>
     <Setter Property="Margin" Value="0,2"/>
@@ -589,22 +590,22 @@
         <ControlTemplate TargetType="ListBoxItem">
           <Border x:Name="Chrome" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
             <Grid>
-              <Border x:Name="SelectedBar" Width="3" CornerRadius="1.5" Background="{StaticResource BrandViolet}"
+              <Border x:Name="SelectedBar" Width="3" CornerRadius="1.5" Background="{DynamicResource BrandViolet}"
                       HorizontalAlignment="Left" Margin="-4,2,0,2" Visibility="Collapsed"/>
               <ContentPresenter/>
             </Grid>
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource HoverSurface}"/>
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource HoverSurface}"/>
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource SelectionSurface}"/>
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource SelectionSurface}"/>
               <Setter TargetName="Chrome" Property="BorderBrush" Value="#3D2B63"/>
               <Setter TargetName="SelectedBar" Property="Visibility" Value="Visible"/>
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource BrandViolet}"/>
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource BrandViolet}"/>
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -630,10 +631,10 @@
                   <Thumb>
                     <Thumb.Template>
                       <ControlTemplate TargetType="Thumb">
-                        <Border x:Name="Bar" Background="{StaticResource ScrollThumb}" CornerRadius="3" Margin="2,2,0,2" MinHeight="28"/>
+                        <Border x:Name="Bar" Background="{DynamicResource ScrollThumb}" CornerRadius="3" Margin="2,2,0,2" MinHeight="28"/>
                         <ControlTemplate.Triggers>
                           <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bar" Property="Background" Value="{StaticResource ScrollThumbHover}"/>
+                            <Setter TargetName="Bar" Property="Background" Value="{DynamicResource ScrollThumbHover}"/>
                           </Trigger>
                         </ControlTemplate.Triggers>
                       </ControlTemplate>
@@ -658,10 +659,10 @@
                   <Thumb>
                     <Thumb.Template>
                       <ControlTemplate TargetType="Thumb">
-                        <Border x:Name="Bar" Background="{StaticResource ScrollThumb}" CornerRadius="3" Margin="2,2,2,0" MinWidth="28"/>
+                        <Border x:Name="Bar" Background="{DynamicResource ScrollThumb}" CornerRadius="3" Margin="2,2,2,0" MinWidth="28"/>
                         <ControlTemplate.Triggers>
                           <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bar" Property="Background" Value="{StaticResource ScrollThumbHover}"/>
+                            <Setter TargetName="Bar" Property="Background" Value="{DynamicResource ScrollThumbHover}"/>
                           </Trigger>
                         </ControlTemplate.Triggers>
                       </ControlTemplate>
@@ -691,7 +692,7 @@
               <ColumnDefinition Width="16"/>
               <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <Border Background="{StaticResource Card}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="8,10">
+            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="8,10">
               <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="CATEGORÍAS" Style="{StaticResource Label}" Margin="10,2,0,10"/>
                 <StackPanel IsItemsHost="True"/>
@@ -705,7 +706,7 @@
   </Style>
 
   <Style x:Key="SettingsRailTabItem" TargetType="TabItem">
-    <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
     <Setter Property="Padding" Value="12,10"/>
     <Setter Property="Margin" Value="0,2"/>
     <Setter Property="Cursor" Value="Hand"/>
@@ -716,7 +717,7 @@
         <ControlTemplate TargetType="TabItem">
           <Border x:Name="Chrome" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="8">
             <Grid>
-              <Border x:Name="ActiveBar" Width="3" Height="16" CornerRadius="1.5" Background="{StaticResource BrandViolet}"
+              <Border x:Name="ActiveBar" Width="3" Height="16" CornerRadius="1.5" Background="{DynamicResource BrandViolet}"
                       HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0,0,0" Visibility="Collapsed"/>
               <ContentPresenter ContentSource="Header" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
             </Grid>
@@ -726,14 +727,14 @@
               <Setter TargetName="Chrome" Property="Background" Value="#1B1B26"/>
               <Setter TargetName="Chrome" Property="BorderBrush" Value="#2D2D3D"/>
               <Setter TargetName="ActiveBar" Property="Visibility" Value="Visible"/>
-              <Setter Property="Foreground" Value="{StaticResource Text}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Text}"/>
               <Setter Property="FontWeight" Value="SemiBold"/>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource HoverSurface}"/>
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource HoverSurface}"/>
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource BrandViolet}"/>
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource BrandViolet}"/>
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -762,7 +763,7 @@
   </Style>
 
   <Style TargetType="TabItem">
-    <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
     <Setter Property="Padding" Value="13,7"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -774,16 +775,16 @@
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsSelected" Value="True">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource SelectionSurface}"/>
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource SelectionBorder}"/>
-              <Setter Property="Foreground" Value="{StaticResource Text}"/>
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource SelectionSurface}"/>
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource SelectionBorder}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Text}"/>
               <Setter Property="FontWeight" Value="SemiBold"/>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource HoverSurface}"/>
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource HoverSurface}"/>
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource BrandViolet}"/>
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource BrandViolet}"/>
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>

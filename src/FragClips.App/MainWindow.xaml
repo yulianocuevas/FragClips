@@ -5,7 +5,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="FragClips"
         Width="1280" Height="780" MinWidth="960" MinHeight="640"
-        Background="{StaticResource Canvas}" Foreground="{StaticResource Text}"
+        Background="{DynamicResource Canvas}" Foreground="{DynamicResource Text}"
         FontFamily="Segoe UI Variable, Segoe UI" FontSize="13"
         WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
         Icon="pack://application:,,,/FragClips.App;component/Assets/FragClips.ico"
@@ -16,7 +16,7 @@
   </shell:WindowChrome.WindowChrome>
 
   <!-- Compensates invisible Win32 resize border when maximized with WindowStyle=None -->
-  <Border x:Name="RootFrame" Background="{StaticResource Canvas}" BorderBrush="{StaticResource Line}" BorderThickness="1">
+  <Border x:Name="RootFrame" Background="{DynamicResource Canvas}" BorderBrush="{DynamicResource Line}" BorderThickness="1">
     <Border.Style>
       <Style TargetType="Border">
         <Setter Property="Padding" Value="0"/>
@@ -36,7 +36,7 @@
       </Grid.ColumnDefinitions>
 
       <!-- Left Navigation Rail -->
-      <Border Background="{StaticResource SidebarSurface}" BorderBrush="{StaticResource LineSubtle}" BorderThickness="0,0,1,0">
+      <Border Background="{DynamicResource SidebarSurface}" BorderBrush="{DynamicResource LineSubtle}" BorderThickness="0,0,1,0">
         <Grid>
           <Grid.RowDefinitions>
             <RowDefinition Height="68"/>
@@ -49,7 +49,7 @@
             <Image Source="pack://application:,,,/FragClips.App;component/Assets/app-symbol-256.png"
                    Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
             <TextBlock FontSize="18" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center" TextWrapping="NoWrap">
-              <Run Text="Frag" Foreground="{StaticResource Text}"/><Run Text="Clips" Foreground="{StaticResource BrandViolet}"/>
+              <Run Text="Frag" Foreground="{DynamicResource Text}"/><Run Text="Clips" Foreground="{DynamicResource BrandViolet}"/>
             </TextBlock>
           </StackPanel>
 
@@ -57,7 +57,7 @@
           <StackPanel Grid.Row="1" Margin="0,6,0,0">
             <RadioButton GroupName="Workspace" Style="{StaticResource Navigation}" IsChecked="{Binding IsCaptureTab,Mode=TwoWay}" AutomationProperties.Name="Captura (Ctrl+1)">
               <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Text="1" FontSize="10.5" Foreground="{StaticResource Placeholder}" VerticalAlignment="Center"/>
+                <TextBlock DockPanel.Dock="Right" Text="1" FontSize="10.5" Foreground="{DynamicResource Placeholder}" VerticalAlignment="Center"/>
                 <StackPanel Orientation="Horizontal">
                   <TextBlock Text="&#xE714;" Style="{StaticResource Icon}" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                   <TextBlock Text="Captura" Margin="11,0,0,0" VerticalAlignment="Center" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
@@ -66,7 +66,7 @@
             </RadioButton>
             <RadioButton GroupName="Workspace" Style="{StaticResource Navigation}" IsChecked="{Binding IsLibraryTab,Mode=TwoWay}" AutomationProperties.Name="Biblioteca (Ctrl+2)">
               <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Text="2" FontSize="10.5" Foreground="{StaticResource Placeholder}" VerticalAlignment="Center"/>
+                <TextBlock DockPanel.Dock="Right" Text="2" FontSize="10.5" Foreground="{DynamicResource Placeholder}" VerticalAlignment="Center"/>
                 <StackPanel Orientation="Horizontal">
                   <TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                   <TextBlock Text="Biblioteca" Margin="11,0,0,0" VerticalAlignment="Center" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
@@ -75,17 +75,17 @@
             </RadioButton>
             <RadioButton GroupName="Workspace" Style="{StaticResource Navigation}" IsChecked="{Binding IsEditorTab,Mode=TwoWay}" AutomationProperties.Name="Editor (Ctrl+3)">
               <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Text="3" FontSize="10.5" Foreground="{StaticResource Placeholder}" VerticalAlignment="Center"/>
+                <TextBlock DockPanel.Dock="Right" Text="3" FontSize="10.5" Foreground="{DynamicResource Placeholder}" VerticalAlignment="Center"/>
                 <StackPanel Orientation="Horizontal">
                   <TextBlock Text="&#xE70F;" Style="{StaticResource Icon}" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                   <TextBlock Text="Editor" Margin="11,0,0,0" VerticalAlignment="Center" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                 </StackPanel>
               </DockPanel>
             </RadioButton>
-            <Border Height="1" Background="{StaticResource LineSubtle}" Margin="14,12"/>
+            <Border Height="1" Background="{DynamicResource LineSubtle}" Margin="14,12"/>
             <RadioButton GroupName="Workspace" Style="{StaticResource Navigation}" IsChecked="{Binding IsSettingsTab,Mode=TwoWay}" AutomationProperties.Name="Ajustes (Ctrl+4)">
               <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Text="4" FontSize="10.5" Foreground="{StaticResource Placeholder}" VerticalAlignment="Center"/>
+                <TextBlock DockPanel.Dock="Right" Text="4" FontSize="10.5" Foreground="{DynamicResource Placeholder}" VerticalAlignment="Center"/>
                 <StackPanel Orientation="Horizontal">
                   <TextBlock Text="&#xE713;" Style="{StaticResource Icon}" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                   <TextBlock Text="Ajustes" Margin="11,0,0,0" VerticalAlignment="Center" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
@@ -95,19 +95,19 @@
           </StackPanel>
 
           <!-- Compact Keycap Shortcut Card -->
-          <Border Grid.Row="2" Background="{StaticResource Card}" BorderBrush="{StaticResource LineSubtle}" BorderThickness="1" CornerRadius="9" Padding="11,10" Margin="10,8,10,12">
+          <Border Grid.Row="2" Background="{DynamicResource Card}" BorderBrush="{DynamicResource LineSubtle}" BorderThickness="1" CornerRadius="9" Padding="11,10" Margin="10,8,10,12">
             <StackPanel>
               <DockPanel Margin="0,0,0,6">
                 <Ellipse DockPanel.Dock="Right" Width="6" Height="6" VerticalAlignment="Center">
                   <Ellipse.Style>
                     <Style TargetType="Ellipse">
-                      <Setter Property="Fill" Value="{StaticResource Placeholder}"/>
+                      <Setter Property="Fill" Value="{DynamicResource Placeholder}"/>
                       <Style.Triggers>
                         <DataTrigger Binding="{Binding AutoDetect}" Value="True">
-                          <Setter Property="Fill" Value="{StaticResource BrandViolet}"/>
+                          <Setter Property="Fill" Value="{DynamicResource BrandViolet}"/>
                         </DataTrigger>
                         <DataTrigger Binding="{Binding Busy}" Value="True">
-                          <Setter Property="Fill" Value="{StaticResource Positive}"/>
+                          <Setter Property="Fill" Value="{DynamicResource Positive}"/>
                         </DataTrigger>
                       </Style.Triggers>
                     </Style>
@@ -116,7 +116,7 @@
                 <TextBlock Text="GUARDAR CLIP" Style="{StaticResource Label}" Margin="0" FontSize="10"/>
               </DockPanel>
               <Border Style="{StaticResource Keycap}" HorizontalAlignment="Left">
-                <TextBlock Text="{Binding ShortcutLabel}" Foreground="{StaticResource Text}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="NoWrap"/>
+                <TextBlock Text="{Binding ShortcutLabel}" Foreground="{DynamicResource Text}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="NoWrap"/>
               </Border>
             </StackPanel>
           </Border>
@@ -133,7 +133,7 @@
         </Grid.RowDefinitions>
 
         <!-- Custom Title Bar -->
-        <Border Grid.Row="0" Background="{StaticResource Sidebar}" BorderBrush="{StaticResource LineSubtle}" BorderThickness="0,0,0,1">
+        <Border Grid.Row="0" Background="{DynamicResource Sidebar}" BorderBrush="{DynamicResource LineSubtle}" BorderThickness="0,0,0,1">
           <DockPanel>
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" shell:WindowChrome.IsHitTestVisibleInChrome="True">
               <Button Content="&#xE921;" Click="MinimizeWindow" Style="{StaticResource QuietButton}"
@@ -146,7 +146,7 @@
                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10.5" Width="46" MinHeight="32" Margin="0" Padding="6"
                       AutomationProperties.Name="Cerrar"/>
             </StackPanel>
-            <TextBlock Text="{Binding SelectedWorkspaceSubtitle}" FontSize="11" Foreground="{StaticResource Placeholder}" VerticalAlignment="Center" Margin="18,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Text="{Binding SelectedWorkspaceSubtitle}" FontSize="11" Foreground="{DynamicResource Placeholder}" VerticalAlignment="Center" Margin="18,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
           </DockPanel>
         </Border>
 
@@ -156,12 +156,12 @@
             <Border DockPanel.Dock="Right" CornerRadius="14" BorderThickness="1" Padding="11,5" VerticalAlignment="Center">
               <Border.Style>
                 <Style TargetType="Border">
-                  <Setter Property="Background" Value="{StaticResource PillSurface}"/>
-                  <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+                  <Setter Property="Background" Value="{DynamicResource PillSurface}"/>
+                  <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
                   <Style.Triggers>
                     <DataTrigger Binding="{Binding Busy}" Value="True">
-                      <Setter Property="Background" Value="{StaticResource LivePillSurface}"/>
-                      <Setter Property="BorderBrush" Value="{StaticResource LivePillBorder}"/>
+                      <Setter Property="Background" Value="{DynamicResource LivePillSurface}"/>
+                      <Setter Property="BorderBrush" Value="{DynamicResource LivePillBorder}"/>
                     </DataTrigger>
                   </Style.Triggers>
                 </Style>
@@ -170,10 +170,10 @@
                 <Ellipse Width="7" Height="7" Margin="0,0,7,0" VerticalAlignment="Center">
                   <Ellipse.Style>
                     <Style TargetType="Ellipse">
-                      <Setter Property="Fill" Value="{StaticResource Muted}"/>
+                      <Setter Property="Fill" Value="{DynamicResource Muted}"/>
                       <Style.Triggers>
                         <DataTrigger Binding="{Binding Busy}" Value="True">
-                          <Setter Property="Fill" Value="{StaticResource Positive}"/>
+                          <Setter Property="Fill" Value="{DynamicResource Positive}"/>
                         </DataTrigger>
                       </Style.Triggers>
                     </Style>
@@ -188,9 +188,11 @@
 
         <!-- Active View Host -->
         <Grid x:Name="WorkspaceSlot" Grid.Row="2" Margin="18,0,18,0">
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" CanContentScroll="False">
           <TabControl Background="Transparent" BorderThickness="0" x:Name="WorkspaceTabs"
                       SelectedIndex="{Binding SelectedWorkspaceIndex,Mode=TwoWay}"
-                      SelectionChanged="WorkspaceChanged" Padding="0">
+                      SelectionChanged="WorkspaceChanged" Padding="0" MinWidth="704" MinHeight="475"
+                      Width="{Binding ActualWidth,ElementName=WorkspaceSlot}" Height="{Binding ActualHeight,ElementName=WorkspaceSlot}">
             <TabControl.Template>
               <ControlTemplate TargetType="TabControl">
                 <Grid>
@@ -212,13 +214,14 @@
               <views:SettingsView x:Name="SettingsSection"/>
             </TabItem>
           </TabControl>
+          </ScrollViewer>
         </Grid>
 
         <!-- Compact Status Footer -->
-        <Border Grid.Row="3" BorderBrush="{StaticResource LineSubtle}" BorderThickness="0,1,0,0" Margin="0,2,0,0">
+        <Border Grid.Row="3" BorderBrush="{DynamicResource LineSubtle}" BorderThickness="0,1,0,0" Margin="0,2,0,0">
           <DockPanel Margin="18,0">
-            <TextBlock DockPanel.Dock="Right" Text="{Binding CurrentVersionBadge,StringFormat={}{0} · 100% local}" FontSize="10.5" Foreground="{StaticResource Placeholder}" VerticalAlignment="Center" TextWrapping="NoWrap"/>
-            <TextBlock Text="{Binding ShortcutSummary}" Foreground="{StaticResource Placeholder}" FontSize="10.5" VerticalAlignment="Center" TextWrapping="NoWrap"/>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding CurrentVersionBadge,StringFormat={}{0} · 100% local}" FontSize="10.5" Foreground="{DynamicResource Placeholder}" VerticalAlignment="Center" TextWrapping="NoWrap"/>
+            <TextBlock Text="{Binding ShortcutSummary}" Foreground="{DynamicResource Placeholder}" FontSize="10.5" VerticalAlignment="Center" TextWrapping="NoWrap"/>
           </DockPanel>
         </Border>
       </Grid>

@@ -81,6 +81,7 @@ internal sealed partial class MainViewModel : INotifyPropertyChanged
         set
         {
             if (runAtStartup == value) return;
+            if (paths.IsDiagnostic) { DetectionStatus = "La copia de pruebas no modifica el inicio de Windows."; Changed(); return; }
             var (ok, message) = WindowsStartup.SetEnabled(value);
             if (ok) runAtStartup = value;
             Changed();
@@ -335,7 +336,7 @@ internal sealed partial class MainViewModel : INotifyPropertyChanged
             CommandManager.InvalidateRequerySuggested();
         }
     }
-    public bool CanConfigure => !Busy;
+    public bool CanConfigure => !Busy && !RecoveringMedia && !DownloadingUpdate;
     public string Status { get => status; private set { status = value; Changed(); } }
     public string Detail { get => detail; private set { detail = value; Changed(); } }
     public string Elapsed { get => elapsed; private set { elapsed = value; Changed(); } }
@@ -353,6 +354,7 @@ internal sealed partial class MainViewModel : INotifyPropertyChanged
 
     internal MainViewModel(AppPaths appPaths)
     {
+        InitializeCaptureFeatures();
         paths = appPaths;
         destination = paths.DefaultClips;
         selectedSource = Sources[0];
@@ -360,7 +362,7 @@ internal sealed partial class MainViewModel : INotifyPropertyChanged
         selectedAudio = AudioModes[0];
         selectedCaptureFormat = CaptureFormats[0];
         RefreshCommand = new Command(() => _ = RefreshSourcesAsync(), () => !Busy);
-        StartCommand = new Command(() => { running = StartAsync(); }, () => !Busy && !Exporting && !DownloadingUpdate);
+        StartCommand = new Command(() => { running = StartAsync(); }, () => !Busy && !Exporting && !DownloadingUpdate && !RecoveringMedia);
         StopCommand = new Command(() =>
         {
             if (AutoDetect)
@@ -370,7 +372,7 @@ internal sealed partial class MainViewModel : INotifyPropertyChanged
             }
             _ = StopAsync();
         }, () => Busy);
-        SaveCommand = new Command(Save, () => Busy && control?.IsActive == true && ClipSeconds <= BufferSeconds);
+        SaveCommand = new Command(Save, () => Busy && !stopping && control?.IsActive == true && ClipSeconds <= BufferSeconds);
         FolderCommand = new Command(() => SafeOpen(ClipOutputFolder));
         OpenClipCommand = new Command(() => { if (SelectedClip is not null) SafeOpen(SelectedClip.Path); }, () => SelectedClip is not null);
     }
@@ -383,8 +385,8 @@ internal sealed partial class MainViewModel : INotifyPropertyChanged
             saveShortcut = settings.SaveShortcut;
             foreach (var profile in settings.Games) Games.Add(profile);
             autoDetect = settings.Enabled;
-            WindowsStartup.RepairLegacyRegistration();
-            runAtStartup = WindowsStartup.IsEnabled();
+            if (!paths.IsDiagnostic) WindowsStartup.RepairLegacyRegistration();
+            runAtStartup = !paths.IsDiagnostic && WindowsStartup.IsEnabled();
             Changed(nameof(AutoDetect));
             Changed(nameof(RunAtStartup));
             Changed(nameof(TrayWatcherTooltip));
@@ -538,7 +540,7 @@ internal sealed partial class MainViewModel : INotifyPropertyChanged
 
     public async Task PollGamesAsync()
     {
-        if (watching || shuttingDown || !autoDetect || DownloadingUpdate) return;
+        if (watching || shuttingDown || !autoDetect || DownloadingUpdate || RecoveringMedia) return;
         watching = true;
         try
         {
@@ -619,8 +621,9 @@ internal sealed partial class MainViewModel : INotifyPropertyChanged
 
     private async Task StartAsync(GameIdentity? detected = null, string? detectedName = null)
     {
-        if (DownloadingUpdate || Exporting || shuttingDown) return;
+        if (DownloadingUpdate || Exporting || RecoveringMedia || shuttingDown) return;
         Busy = true;
+        CapturedWindowHandle = SelectedSource.Handle;
         Status = detectedName is not null ? $"Preparando {detectedName}" : "Preparando captura";
         Detail = "Verificando hardware y herramientas…";
         Elapsed = "00:00";
@@ -643,7 +646,7 @@ internal sealed partial class MainViewModel : INotifyPropertyChanged
             System.IO.Directory.CreateDirectory(Destination);
             // Keep all internal buffer segments, CSVs, and JSON diagnostics in %LOCALAPPDATA%\FragClips\sessions
             // so the user's Videos\FragClips folder contains ONLY clean .mp4 clips.
-            var sessionsRoot = System.IO.Path.Combine(paths.DataDirectory, "sessions");
+            var sessionsRoot = SessionStorageRoot;
             System.IO.Directory.CreateDirectory(sessionsRoot);
             internalSessionDirectory = System.IO.Path.Combine(sessionsRoot, "session-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N")[..8]);
             var clipPrefix = detectedName;
@@ -680,7 +683,8 @@ internal sealed partial class MainViewModel : INotifyPropertyChanged
                 SelectedEncoder.Value,
                 extended ? 86400 : 120,
                 effectiveFps,
-                detected?.ProcessId ?? SelectedSource.ProcessId);
+                detected?.ProcessId ?? SelectedSource.ProcessId,
+                OutputAudioDevice: SelectedOutputDevice.Id, MicrophoneDevice: SelectedMicrophoneDevice.Id);
             var dimensions = SelectedCaptureFormat.Value.Split('x');
             var bytesPerSecond = Math.Max(12L * 1024 * 1024, (long)Math.Ceiling(BitrateMbps * 1.6 / 8.0 * 1024 * 1024));
             var budget = Math.Clamp(BufferSeconds * bytesPerSecond, 512L * 1024 * 1024, 16384L * 1024 * 1024);
@@ -694,9 +698,12 @@ internal sealed partial class MainViewModel : INotifyPropertyChanged
                 Elapsed = TimeSpan.FromSeconds(update.ElapsedSeconds).ToString(@"hh\:mm\:ss");
                 FrameText = update.Frames.ToString(CultureInfo.CurrentCulture);
                 Pending = update.Pending;
-                if (update.Clip is null && update.Frames > 0)
-                    CaptureHealth = $"{100.0 * update.DuplicatedSlots / update.Frames:0.#}% repetidos · {update.LateSlots} tardíos"
-                        + (update.LateSlots > update.Frames * 0.05 ? " · prueba menos FPS o resolución" : "");
+                if (update.SourceWindowHandle != 0) CapturedWindowHandle = update.SourceWindowHandle;
+                if (update.Recording is not null) UpdateRecording(update.Recording);
+                if (update.Stage == "Capturando" && update.Frames > 0)
+                    CaptureHealth = $"{(update.Frames - update.DuplicatedSlots) / Math.Max(0.1, update.ElapsedSeconds):0.#} imágenes/s actualizadas · {100.0 * update.DuplicatedSlots / update.Frames:0.#}% repetidos · {update.LateSlots} tardíos"
+                        + (update.LateSlots > update.Frames * 0.05 ? " · prueba menos FPS o resolución" : "")
+                        + (update.AudioDegraded ? " · audio desconectado: silencio hasta recuperar el mismo dispositivo" : "");
                 if (Status.StartsWith("Preparando", StringComparison.Ordinal))
                 {
                     Detail = detectedName is not null
@@ -743,10 +750,8 @@ internal sealed partial class MainViewModel : INotifyPropertyChanged
                     publicationDirectory: System.IO.Path.Combine(paths.DataDirectory, "publications"));
             }, token);
 
-            Status = "Sesión finalizada";
-            Detail = !extended
-                ? "Se alcanzó el límite de la ventana de prueba de 2 minutos. Los clips guardados se conservan."
-                : "Se alcanzó el límite de seguridad de 24 horas. Los clips guardados se conservan.";
+            Status = stopping ? "Captura detenida" : "Sesión finalizada";
+            Detail = "Cierre ordenado del motor. Los clips y grabaciones publicados se conservan.";
         }
         catch (OperationCanceledException)
         {
@@ -775,6 +780,9 @@ internal sealed partial class MainViewModel : INotifyPropertyChanged
         {
             live.Deactivate();
             Busy = false;
+            IsRecording = false;
+            FinalizingRecording = false;
+            CapturedWindowHandle = 0;
             Pending = 0;
             sessionCancellation.Dispose();
             sessionCancellation = null;
@@ -789,10 +797,11 @@ internal sealed partial class MainViewModel : INotifyPropertyChanged
                 var cleanupPath = internalSessionDirectory;
                 _ = Task.Run(() =>
                 {
-                    try { if (System.IO.Directory.Exists(cleanupPath)) System.IO.Directory.Delete(cleanupPath, recursive: true); }
+                    try { if (System.IO.File.Exists(System.IO.Path.Combine(cleanupPath, "completed.json"))) System.IO.Directory.Delete(cleanupPath, recursive: true); }
                     catch { }
                 });
             }
+            _ = ScanRecoveryAsync();
         }
     }
 
@@ -836,13 +845,14 @@ internal sealed partial class MainViewModel : INotifyPropertyChanged
     {
         if (!Busy) return;
         stopping = true;
-        control?.Deactivate();
+        control?.RequestStop();
         Status = "Deteniendo captura";
         Detail = "Finalizando los guardados aceptados antes de detener el motor…";
         CommandManager.InvalidateRequerySuggested();
         var wait = Stopwatch.StartNew();
         var maximumDrain = TimeSpan.FromSeconds(Math.Clamp(ClipSeconds * 0.25 + 5, 10, 120));
-        while (Busy && (Pending > 0 || control?.Outstanding > 0) && wait.Elapsed < maximumDrain)
+        if (control?.RecordingBusy == true) maximumDrain = TimeSpan.FromMinutes(10);
+        while (Busy && wait.Elapsed < maximumDrain)
             await Task.Delay(100);
         sessionCancellation?.Cancel();
         if (running is not null) await running;

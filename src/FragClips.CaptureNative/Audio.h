@@ -14,15 +14,18 @@ struct AudioStats {
 };
 class AudioRecorder {
 public:
-    AudioRecorder(const std::wstring& mode, DWORD targetProcess);
+    AudioRecorder(const std::wstring& mode, DWORD targetProcess, const std::wstring& endpointId = L"");
     void Record(int seconds, int64_t origin, const std::filesystem::path& path, std::stop_token stop);
     void RecordSegments(int seconds, int64_t origin, const std::filesystem::path& directory, std::stop_token stop);
     const AudioStats& Stats() const { return stats_; }
+    bool Connected() const { return connected_.load(); }
 private:
     void InitializeClient();
     bool TryReconnect(std::stop_token stop);
 
     std::wstring mode_;
+    std::wstring endpointId_;
+    std::atomic<bool> connected_{true};
     DWORD targetProcess_ = 0;
     winrt::com_ptr<IAudioClient> client_;
     winrt::com_ptr<IAudioCaptureClient> capture_;

@@ -191,6 +191,17 @@ public static partial class GitHubReleaseParser
                     shaAssetUrl = dl;
                 }
             }
+            if (installerName is not null)
+            {
+                // A release can also carry sources/checksums. Prefer the MSI's exact companion.
+                foreach (var asset in assets.EnumerateArray())
+                {
+                    if (asset.TryGetProperty("name", out var name) &&
+                        string.Equals(name.GetString(), installerName + ".sha256", StringComparison.OrdinalIgnoreCase) &&
+                        asset.TryGetProperty("browser_download_url", out var url) && IsAllowedHttpsUrl(url.GetString()))
+                    { shaAssetUrl = url.GetString(); break; }
+                }
+            }
         }
 
         expectedSha256 ??= ExtractSha256(body);

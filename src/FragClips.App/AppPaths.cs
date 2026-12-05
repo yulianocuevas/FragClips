@@ -2,7 +2,7 @@ using System.IO;
 using System.Text.Json;
 namespace FragClips.App;
 
-internal sealed record AppPaths(string Root,string Ffmpeg,string Native,string DataDirectory,string DefaultClips)
+internal sealed record AppPaths(string Root,string Ffmpeg,string Native,string DataDirectory,string DefaultClips,bool IsDiagnostic=false)
 {
     public static AppPaths Resolve()
     {
@@ -12,7 +12,13 @@ internal sealed record AppPaths(string Root,string Ffmpeg,string Native,string D
             var lockPath=Path.Combine(directory.FullName,"tooling.lock.json");if(!File.Exists(lockPath))continue;
             using var tooling=JsonDocument.Parse(File.ReadAllText(lockPath));var root=directory.FullName;
             return new(root,Path.Combine(root,".tools","ffmpeg",tooling.RootElement.GetProperty("ffmpeg").GetProperty("directory").GetString()!,"bin","ffmpeg.exe"),
-                Path.Combine(root,"artifacts","native","Debug","FragClips.CaptureNative.exe"),Path.Combine(root,"artifacts","appdata"),Path.Combine(root,"artifacts","desktop-clips"));
+                Path.Combine(root,"artifacts","native",
+#if DEBUG
+                    "Debug",
+#else
+                    "Release",
+#endif
+                    "FragClips.CaptureNative.exe"),Path.Combine(root,"artifacts","appdata"),Path.Combine(root,"artifacts","desktop-clips"));
         }
         if(!File.Exists(layoutPath) || new FileInfo(layoutPath).Length>65536)throw new InvalidOperationException("Instalación incompleta. Falta runtime-layout.json.");
         using var layout=JsonDocument.Parse(File.ReadAllText(layoutPath));

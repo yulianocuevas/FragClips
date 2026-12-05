@@ -1,5 +1,8 @@
 # Entorno y compatibilidad
 
+Estado actual 0.2.0-alpha: grabación/replay concurrentes, recuperación real, audio seleccionable con reconexión fijada, indicador no inyectado y contraste implementados. Los apartados antiguos que dicen que esas funciones no existen son históricos. Pruebas de 0.2: NVENC 1440p60 de 15 s (900 de salida,573 recibidos,340 repetidos,8 tardíos) y QSV/audio propio 120 s, con jitter registrado hasta 77 ms inicialmente y11ms al final. No se certifican60 imágenes únicas/s, AV de horas ni juegos/AMD no ensayados. El usuario comunica un clip real correcto sin especificar configuración. Firma aplazada expresamente. Nueva instalación/desinstalación se comprueba en CI limpio; la instalación del usuario permanece abierta durante desarrollo.
+
+
 Actualización alpha 0.1.0: WPF/SQLite/editor/MSI y replay NV12/pipe privado integrados. Las secciones de ensayos anteriores debajo son evidencia histórica, no resumen de las funciones actuales.
 
 - NVENC Release: fixture WGC de 2560×1440, 60 FPS de salida, 20 s, dos clips válidos. 1200 cuadros escritos, 890 recibidos, 361 repetidos y 14 tardíos; no certifica 60 imágenes únicas/s ni carga conjunta de juego real.

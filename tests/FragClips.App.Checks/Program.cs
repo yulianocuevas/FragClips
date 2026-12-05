@@ -29,6 +29,22 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        if (args.Length == 4 && args[0] == "ui")
+        {
+            var uiRoot = Path.GetFullPath(args[1]);
+            if (Directory.Exists(uiRoot)) throw new ArgumentException("La revisión UI exige una carpeta nueva.");
+            Directory.CreateDirectory(uiRoot);
+            var data = Path.Combine(uiRoot, "data"); Directory.CreateDirectory(data);
+            SettingsFiles.Save(Path.Combine(data, "capture.json"), new AppSettings(1, Path.Combine(uiRoot, "clips"), "cpu", "none", 30, 15, 5,
+                BitrateMbps: 12, SoundFeedback: false, MinimizeToTray: false, AutoCheckUpdates: false,
+                RecordingShortcut: new Shortcut(3, 0x78), ShowCaptureOverlay: true));
+            AutomationSettingsFile.Save(Path.Combine(data, "automation.json"), AutomationSettings.Default with { SaveShortcut = new Shortcut(3, 0x79) });
+            var app = new System.Windows.Application();
+            app.Resources.MergedDictionaries.Add(new System.Windows.ResourceDictionary { Source = new Uri("/FragClips.App;component/Themes/Modern.xaml", UriKind.Relative) });
+            var window = new MainWindow(false, new AppPaths(uiRoot, Path.GetFullPath(args[2]), Path.GetFullPath(args[3]), data, Path.Combine(uiRoot, "clips"), IsDiagnostic: true))
+                { Title = "FragClips · revisión aislada" };
+            app.Run(window); return 0;
+        }
         if (args.Length == 3 && args[0] == "archive-legacy")
         {
             var result = LegacySessionArchive.ArchiveAsync(args[1], args[2], CancellationToken.None).GetAwaiter().GetResult();
@@ -131,8 +147,8 @@ internal static class Program
         File.WriteAllText(confirmedClip, "confirmed");
         File.SetLastWriteTimeUtc(stalePartial, DateTime.UtcNow.AddMinutes(-10));
         var cleaned = ReplayStore.ReconcileOrphans(Path.Combine(root, "sessions"));
-        Require(cleaned >= 1 && !File.Exists(stalePartial) && File.Exists(confirmedClip),
-            "ReconcileOrphans limpia parciales huérfanos y conserva clips confirmados");
+        Require(cleaned == 0 && File.Exists(stalePartial) && File.Exists(confirmedClip),
+            "ReconcileOrphans conserva medios interrumpidos para recuperación y clips confirmados");
 
         var history = new EditHistory();
         var project = EditProject.Empty with { Segments = [new EditSegment(Guid.NewGuid(), media, 1, 5)] };
@@ -147,6 +163,10 @@ internal static class Program
             "Proyecto guarda/reabre recorte sin modificar medio");
 
         var model = new MainViewModel(new AppPaths(root, "unused-ffmpeg", "unused-native", Path.Combine(root, "appdata"), Path.Combine(root, "saved")));
+        var diagnosticModel = new MainViewModel(new AppPaths(root, "unused-ffmpeg", "unused-native", Path.Combine(root, "diagnostic"), Path.Combine(root, "saved"), IsDiagnostic: true));
+        diagnosticModel.RunAtStartup = true;
+        Require(diagnosticModel.IsDiagnostic && !diagnosticModel.RunAtStartup,
+            "La copia de pruebas se identifica explícitamente y no puede cambiar el inicio de Windows");
         var intervalBox = new ComboBox { SelectedValuePath = "Seconds" };
         BindingOperations.SetBinding(intervalBox, ItemsControl.ItemsSourceProperty, new Binding(nameof(MainViewModel.IntervalChoices)) { Source = model });
         BindingOperations.SetBinding(intervalBox, System.Windows.Controls.Primitives.Selector.SelectedValueProperty,
@@ -268,6 +288,19 @@ internal static class Program
             && !((Slider)editorView.FindName("PreviewSeekSlider")).IsEnabled,
             "La vista real del editor carga sus recursos y deshabilita marcas y cursor sin una vista previa válida");
         _ = new FragClips.App.Views.SettingsView { DataContext = model };
+        var contrastButton = new Button { Style = (System.Windows.Style)application.Resources["PrimaryButton"] };
+        var contrastHost = new System.Windows.Window { Content = contrastButton };
+        var ordinaryForeground = contrastButton.Foreground;
+        AccessibilityTheme.Apply(application.Resources, true);
+        Require(contrastButton.Foreground is System.Windows.Media.SolidColorBrush foregroundBrush && foregroundBrush.Color == System.Windows.SystemColors.HighlightTextColor &&
+            contrastButton.Background is System.Windows.Media.SolidColorBrush backgroundBrush && backgroundBrush.Color == System.Windows.SystemColors.HighlightColor &&
+            application.Resources["Canvas"] == System.Windows.SystemColors.WindowBrush &&
+            application.Resources["SelectionSurface"] == System.Windows.SystemColors.WindowBrush &&
+            application.Resources["Accent"] == System.Windows.SystemColors.HighlightBrush,
+            "El contraste de Windows actualiza recursos dinámicos y texto de botones sin cambiar ajustes del sistema");
+        AccessibilityTheme.Apply(application.Resources, false);
+        Require(contrastButton.Foreground == ordinaryForeground, "Salir del contraste restaura la identidad visual anterior");
+        contrastHost.Content = null;
         Require(model.CanOrganizeStorage && model.InternalStoragePath == Path.Combine(root, "appdata"),
             "Ajustes carga el panel de almacenamiento interno sin cambiar el destino de los clips");
         var lockedMetadata = Path.Combine(root, "native-source.json");

@@ -174,52 +174,6 @@ internal sealed class ReplayStore
         }
     }
 
-    /// <summary>
-    /// Startup reconciliation: cleans up orphaned .partial.mp4, .writing, .ffconcat and stale
-    /// dead-session temporary buffer files without ever deleting confirmed .mp4 clips.
-    /// </summary>
-    public static int ReconcileOrphans(string sessionsRoot)
-    {
-        if (string.IsNullOrWhiteSpace(sessionsRoot) || !Directory.Exists(sessionsRoot)) return 0;
-        var cleaned = 0;
-        var cutoffUtc = DateTime.UtcNow - TimeSpan.FromMinutes(2);
-        try
-        {
-            foreach (var sessionDir in Directory.EnumerateDirectories(sessionsRoot, "session-*", SearchOption.TopDirectoryOnly))
-            {
-                var clipsDir = Path.Combine(sessionDir, "clips");
-                if (Directory.Exists(clipsDir))
-                {
-                    foreach (var orphan in Directory.EnumerateFiles(clipsDir, "*.partial.mp4")
-                        .Concat(Directory.EnumerateFiles(clipsDir, "*.writing")))
-                    {
-                        try
-                        {
-                            if (File.GetLastWriteTimeUtc(orphan) < cutoffUtc) { File.Delete(orphan); cleaned++; }
-                        }
-                        catch (IOException) { }
-                        catch (UnauthorizedAccessException) { }
-                    }
-                }
-                var bufferDir = Path.Combine(sessionDir, "buffer");
-                if (Directory.Exists(bufferDir) && Directory.GetLastWriteTimeUtc(bufferDir) < cutoffUtc)
-                {
-                    foreach (var temp in Directory.EnumerateFiles(bufferDir, "*.mkv", SearchOption.AllDirectories)
-                        .Concat(Directory.EnumerateFiles(bufferDir, "*.wav", SearchOption.AllDirectories))
-                        .Concat(Directory.EnumerateFiles(bufferDir, "*.ffconcat", SearchOption.AllDirectories))
-                        .Concat(Directory.EnumerateFiles(bufferDir, "*.writing", SearchOption.AllDirectories)))
-                    {
-                        try
-                        {
-                            if (File.GetLastWriteTimeUtc(temp) < cutoffUtc) { File.Delete(temp); cleaned++; }
-                        }
-                        catch (IOException) { }
-                        catch (UnauthorizedAccessException) { }
-                    }
-                }
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-        return cleaned;
-    }
+    /// <summary>Preserve interrupted media. Age alone never proves a session is abandoned.</summary>
+    public static int ReconcileOrphans(string sessionsRoot) => 0;
 }

@@ -1,0 +1,356 @@
+{
+  "schemaVersion": 1,
+  "ffmpeg": "n8.1.4-3-gdda796fddf-20261204",
+  "ffmpegCommit": "dda796fddf41aaf3131fd154c56f367fed1d9cff",
+  "recipeCommit": "451e14d68f79cb7aa7916ff7f50961fc306ffb1f",
+  "scope": "Fuentes y avisos de dependencias de recetas; incluye opciones no expuestas por FragClips.",
+  "archives": [
+    {
+      "file": "50-rav1e-31435de9d76f.tar.gz",
+      "sha256": "ac56fef82e5f41b53d2c6088f4b0693380c389a55665a698ba768908ee17f073",
+      "bytes": 3043374
+    },
+    {
+      "file": "45-zstd-de6359d7ea29.tar.gz",
+      "sha256": "865e80e792fc4462c375d6850617b6bd9adf03284072dd6797e842abbec78b9f",
+      "bytes": 2544631
+    },
+    {
+      "file": "50-opencore-amr-7dba8c322384.tar.gz",
+      "sha256": "bec76d1c66b6d63a6095da21b757d763b2fbf10652048a6c15fe11d3166aa26b",
+      "bytes": 536707
+    },
+    {
+      "file": "25-xz-f54febc54060.tar.gz",
+      "sha256": "ba9015d70fd478711f09124697c59eec155e87af02efa965e6a3875e04306a24",
+      "bytes": 1847209
+    },
+    {
+      "file": "45-lcms2-ed288c301bd8.tar.gz",
+      "sha256": "a66ab9851e297389daafeb01bd407e650535cff5d182898cb691c36a55850eb4",
+      "bytes": 5481579
+    },
+    {
+      "file": "50-onevpl-412c5cffe302.tar.gz",
+      "sha256": "deb2641c23f4350f8dbe965be6e424e59fa6696c7b5528ceb9d77a29244cccc4",
+      "bytes": 12977142
+    },
+    {
+      "file": "50-dav1d-6c7bee685677.tar.gz",
+      "sha256": "58182c429df3a167829d42b5d9aaa6ca88814fd36c86a01db34117b62a4d0309",
+      "bytes": 1779741
+    },
+    {
+      "file": "50-srt-23af65f7dafb.tar.gz",
+      "sha256": "f07139fa40ab6e48ae99e9a6652dd17f9d4e4262b0c10fb924064bfcb51477b4",
+      "bytes": 1829825
+    },
+    {
+      "file": "45-libvorbis-1b75110b5a27.tar.gz",
+      "sha256": "bd0f08c8a63debdce27dd71de7d953f9c92e410d1cfe263220bcb49fff2ab749",
+      "bytes": 1243488
+    },
+    {
+      "file": "proxy-libintl-0.5.tar.gz",
+      "sha256": "f7a1cbd7579baaf575c66f9d99fb6295e9b0684a28b095967cfda17857595303",
+      "bytes": 13056
+    },
+    {
+      "file": "45-pcre2-49d26bca0069.tar.gz",
+      "sha256": "62c34aa3104806a35afc6604cbf05bcb009fdbdb90f4aefaef5ced147c9531a2",
+      "bytes": 5728668
+    },
+    {
+      "file": "45-libffi-de7afe7aa9e8.tar.gz",
+      "sha256": "d3c4bc7f807bd15f10c99ea3b2a3365bad27f47b3fd0621a329120af3fe87e9d",
+      "bytes": 687779
+    },
+    {
+      "file": "99-lilv-4b8f30055fa5.tar.gz",
+      "sha256": "37c5df93860082273ab02104556b45625303a04a299d2914f5dd215f39a29409",
+      "bytes": 153394
+    },
+    {
+      "file": "50-sdl-fe30456e94e8.tar.gz",
+      "sha256": "d188f3fd4611824c4aff0ce1c38737ba56af6d4c904fb443a9eba1ef8a114bba",
+      "bytes": 7913084
+    },
+    {
+      "file": "35-fontconfig-bb21be622280.tar.gz",
+      "sha256": "a15feb1d7b46db516797970488daffec997c69e9fec54999fa9e3e1b07fd0f98",
+      "bytes": 684249
+    },
+    {
+      "file": "50-amf-57ee0cfb0e1a.tar.gz",
+      "sha256": "4255b6cbf2637c778da77ce77ccbb89e92870b3047af5fd56bb680b043ea60b5",
+      "bytes": 624605813
+    },
+    {
+      "file": "50-openjpeg-8314119b067c.tar.gz",
+      "sha256": "e723e8babb2188e8743308842bb1bfc9809f0375cd964cfeac2fb17285094321",
+      "bytes": 2165377
+    },
+    {
+      "file": "50-freetype-dbb00e529e69.tar.gz",
+      "sha256": "ed7eceda2d8e84ce33b720264f2d24d2b362d3acc1f8cc75fb919338f963a3b4",
+      "bytes": 2613121
+    },
+    {
+      "file": "50-libtheora-28fd5ec77f0a.tar.gz",
+      "sha256": "b92c94380b3c86db5797e8f248373eecfc6230c8a0b374e64b4041645b0d2152",
+      "bytes": 1221487
+    },
+    {
+      "file": "25-fribidi-15393e4937aa.tar.gz",
+      "sha256": "3e8c03cf8182ff3570a3696c7efd3c456f1fcf288a509b588abe67fc2ff4f630",
+      "bytes": 2168509
+    },
+    {
+      "file": "50-libva-f052e984e0c8.tar.gz",
+      "sha256": "549d8b3984e7221572db3d4a9d45561d88197e553e067e09bc37352629278682",
+      "bytes": 307250
+    },
+    {
+      "file": "50-zimg-67e0603271c0.tar.gz",
+      "sha256": "539495d51fcd8c7ef9b89a611454e0c1173d18e8d4e743efdef67c4aa7e40d4f",
+      "bytes": 294243
+    },
+    {
+      "file": "50-aom-aac27b8f291e.tar.gz",
+      "sha256": "7a2a8235391278395875fa0f2a220b2184ec248aa334aa6640a16f811ab15c73",
+      "bytes": 6866000
+    },
+    {
+      "file": "50-gme-8238afd9503a.tar.gz",
+      "sha256": "b9c1cee28476bd374b3dae40e534e414547d66499524c2460a66e828263b752c",
+      "bytes": 352505
+    },
+    {
+      "file": "50-chromaprint-3b38c100022b.tar.gz",
+      "sha256": "c68c77e11c9afe905117e3af24eb1bd802342d19b6d4629bae3bebc912df1dc6",
+      "bytes": 1587849
+    },
+    {
+      "file": "45-brotli-3dce8720b741.tar.gz",
+      "sha256": "fd56b2612ae2851529d7e3b4de34b45ed9abdf9ba3cb8d4fa7cf2a9218c645d7",
+      "bytes": 682054
+    },
+    {
+      "file": "50-kvazaar-ec7562da7f59.tar.gz",
+      "sha256": "47d3dbc11dee7d7fce04843c4a205bd21fa7f2fff074369680cc6ad91c001959",
+      "bytes": 818931
+    },
+    {
+      "file": "gir-files-6cef10cd64df.tar.gz",
+      "sha256": "6c5f07a526a8dbcd2a4679ea6e9e393192aea1d91c81ce7d7c52deaa97a50fc0",
+      "bytes": 3471729
+    },
+    {
+      "file": "50-shaderc-05814952134d.tar.gz",
+      "sha256": "8e4c6994dfe6451be2665f186ba9c721f486fb23e6aaa026bb4a1ec98625135e",
+      "bytes": 240634
+    },
+    {
+      "file": "99-librsvg-a6ab2529560d.tar.gz",
+      "sha256": "3a31f167e9de96e412b72aa5c89f4c9dd78e9f75768bff1c00950e3900697f9d",
+      "bytes": 7885974
+    },
+    {
+      "file": "50-libssh-5138d46fd3b8.tar.gz",
+      "sha256": "2b8af7aa87f9d3362f9d05619410c351c47d0f52b3fecbfd75cc0ca6be3672cb",
+      "bytes": 1227063
+    },
+    {
+      "file": "50-libaribcaption-d59c9d640364.tar.gz",
+      "sha256": "8e7d3b0f2254d5e35260a2b011243dfb0ef5f8d25608eb0f117fea45e19b3245",
+      "bytes": 259712
+    },
+    {
+      "file": "50-libzmq-46493370217a.tar.gz",
+      "sha256": "a5219efcc1bd863f1e37c170ce05a04f0c11cce497ea52222dd8a1952a78c1b9",
+      "bytes": 872096
+    },
+    {
+      "file": "50-soxr-945b592b7047.tar.gz",
+      "sha256": "ae970b44833c7dd2b088d5928b27c7f1796198ff5bc5386b90393aaf33e53d51",
+      "bytes": 144522
+    },
+    {
+      "file": "10-glib-5cf924587ed1.tar.gz",
+      "sha256": "ac4d8ca841b897b660927c0902ce8599597ca246e769864d30a4bda9bc92d4cb",
+      "bytes": 10314303
+    },
+    {
+      "file": "50-libaribb24-5e9be272f96e.tar.gz",
+      "sha256": "651e88af3c8189d4faed538bee3affde360eb4698a70505765fc7e5653f5eb23",
+      "bytes": 47450
+    },
+    {
+      "file": "50-openal-0609c8df5848.tar.gz",
+      "sha256": "8c352251c0103f76ab956674fcb0e87cb17a3eb3ec11643fd80de7c45cfed6a1",
+      "bytes": 1621150
+    },
+    {
+      "file": "45-vmaf-cf677baaa039.tar.gz",
+      "sha256": "877997d8d63d9a0f757daac788f319248ef82416aad366cd992a238e204c0955",
+      "bytes": 18666999
+    },
+    {
+      "file": "50-openmpt-ad7ba02b3fd1.tar.gz",
+      "sha256": "144d28ff590db951df220f396cb6d5dbc49a55925b6748ed92223de8712dc3cd",
+      "bytes": 31922200
+    },
+    {
+      "file": "45-harfbuzz-8f1a4e0634a3.tar.gz",
+      "sha256": "0e39f541c2c6a266e951f63530c6c2f7652be65a9f3578092541abd00213a785",
+      "bytes": 39398186
+    },
+    {
+      "file": "50-snappy-946606459314.tar.gz",
+      "sha256": "78767c8f8d9ac0eb26a7ab04ed33ed9b33b9de7f80434bc66d4792fb55c83cb8",
+      "bytes": 1117103
+    },
+    {
+      "file": "50-svtav1-5fdf6b2f373b.tar.gz",
+      "sha256": "f60536d3b8d434c606febcf58682341897bfd1eaa9b607cabd535a9ace4087b5",
+      "bytes": 11291713
+    },
+    {
+      "file": "50-ffnvcodec-f2053071ea93.tar.gz",
+      "sha256": "84cefa55265740888a269625474eda5bd018955c2302b72cfe7473ddc82f741f",
+      "bytes": 87916
+    },
+    {
+      "file": "50-libjxl-a14f4e0ff32c.tar.gz",
+      "sha256": "0c191b8730782fe23a8adf50effdc06e234d8161d4750a2d08c51788fccd77bf",
+      "bytes": 1736321
+    },
+    {
+      "file": "50-twolame-6fced852d4d5.tar.gz",
+      "sha256": "6fd32a3d16a57ceacd5a64c4b6c54d6118b213fe8c63bc2900045200e2012000",
+      "bytes": 432902
+    },
+    {
+      "file": "30-pango-6bd640fdbdfe.tar.gz",
+      "sha256": "65df71b867b4fd3346e62477f17266ea765e6b94300f7945709427f41d791741",
+      "bytes": 2588871
+    },
+    {
+      "file": "50-libplacebo-e608e5b799b6.tar.gz",
+      "sha256": "fe537f5b97a2535ad067ee8a774c8cca98e6d031f997dda70191816b35963115",
+      "bytes": 1021233
+    },
+    {
+      "file": "45-opencl-82f60316cc14.tar.gz",
+      "sha256": "7576bc8ba67af73ef30ae28096b4d19b953e7767960f24fba0e14d97e732f62d",
+      "bytes": 89772
+    },
+    {
+      "file": "gvdb-93b9891602b0.tar.gz",
+      "sha256": "77d6aa8e46185f0f8556a789f792e3add7d003b3315bf6619292316945af9a09",
+      "bytes": 26978
+    },
+    {
+      "file": "50-libwebp-67b8354c37d2.tar.gz",
+      "sha256": "69e8c6ebde2325798c2a2a3104b0f248c87167f27a37f42aca5b010771e4f35b",
+      "bytes": 3911138
+    },
+    {
+      "file": "libbluray-4613535451af.tar.gz",
+      "sha256": "7481174f327ef7f2f37379538f7f66a46fa024d0c1d7962a765d31f64c0648c7",
+      "bytes": 622282
+    },
+    {
+      "file": "lame-r7153.zip",
+      "sha256": "ecb67e4488be50ad523fd1ca7eec959a5f5e7ef2e1855ae90c3c0207677cd316",
+      "bytes": 2559618
+    },
+    {
+      "file": "gir-88f37d4165a8.tar.gz",
+      "sha256": "e355c1bd0c5cd96d24e627797ae95a2990fc075648a92fd2dc9ff2059dc4a1d0",
+      "bytes": 214751
+    },
+    {
+      "file": "50-libvpx-7e000a41a772.tar.gz",
+      "sha256": "48331316e8d942b9b997b33044963a202d00248ef4afdc4c04dffbf61f32cad4",
+      "bytes": 5741083
+    },
+    {
+      "file": "45-libunibreak-ff24f284a567.tar.gz",
+      "sha256": "af0578a41869495401fa65d7071216af969cc40005f8c599ef97ed8c9828b578",
+      "bytes": 351045
+    },
+    {
+      "file": "45-pixman-b88b92e512a3.tar.gz",
+      "sha256": "a407cf05b3e5c156f624213ab3e06e0d9d8cc8cd105110472db2608c1c3f0d4f",
+      "bytes": 852621
+    },
+    {
+      "file": "50-vvenc-7804c92e1339.tar.gz",
+      "sha256": "d2e543507f18c5072521a9350756c18c8653fe28666bdee7f5298355bdce33e4",
+      "bytes": 2720389
+    },
+    {
+      "file": "25-gmp-f9095918ead8.tar.gz",
+      "sha256": "7e03113bef806a1c57a059093ccc63bb76c5ebcd221829f78e49c54ec83fd9c9",
+      "bytes": 2549001
+    },
+    {
+      "file": "20-zlib-99623ef70973.tar.gz",
+      "sha256": "f0d590dd90243a12f551ee13359bf6c634249c55b316fa2b7dbecabe7ae9a904",
+      "bytes": 1569285
+    },
+    {
+      "file": "50-uavs3d-0e20d2c29185.tar.gz",
+      "sha256": "1c1eb778b6080bc01493180ea7ae671c6444ce3aa760b5d021ba882eb0f9e3a0",
+      "bytes": 629567
+    },
+    {
+      "file": "25-libxml2-21c8223ac091.tar.gz",
+      "sha256": "8f6ac2d07fcc87404494257cc726cefafed2796f7a7885700610d7255b9fc802",
+      "bytes": 2970856
+    },
+    {
+      "file": "50-libass-21b5a54fceff.tar.gz",
+      "sha256": "cc971ba7cb615f2276ef51ba8206e7eee8cd567d565255e923879bb7bab49032",
+      "bytes": 353119
+    },
+    {
+      "file": "20-libiconv-baaba39736e3.tar.gz",
+      "sha256": "d4b9396395981b9a022f354a297cf8608d9c0f05453815358f057e69d8e66467",
+      "bytes": 4729823
+    },
+    {
+      "file": "50-libopus-f1afc4222aff.tar.gz",
+      "sha256": "4d905fc26579de9a034bd6179422a7b87bdb5c0c8b579f45b8e83095ced7ce6d",
+      "bytes": 4965386
+    },
+    {
+      "file": "50-openapv-3f0291391dbb.tar.gz",
+      "sha256": "2ba3d8b0cdbf60cd95a98513d3d2dfc65a8571494fe6cfcffb727f5ef0abc200",
+      "bytes": 138596144
+    },
+    {
+      "file": "50-librist-a911bee8904d.tar.gz",
+      "sha256": "42383003502501e98e074f4233ca2cc63aa1262e37af1156ac281992571c3c62",
+      "bytes": 3525300
+    },
+    {
+      "file": "cairo-07adef44b00a.tar.gz",
+      "sha256": "baf736a06fb29c72aaf73e92ba8250d5072ac329d16e79ed95ae88b69c395793",
+      "bytes": 47880157
+    },
+    {
+      "file": "50-lcevcdec-e295d8438ba5.tar.gz",
+      "sha256": "737431483106a2c1d614940f28f1a21d060963057e15dceddefb7ac6c2ebca1b",
+      "bytes": 2485817
+    },
+    {
+      "file": "50-openh264-1bca62311e44.tar.gz",
+      "sha256": "2238d3e5956ef0d288dd43842a0220015cf72c4327d98684e8bc47ffa7cf5308",
+      "bytes": 60334161
+    }
+  ],
+  "rustCrates": 352,
+  "licenseFiles": 835
+}

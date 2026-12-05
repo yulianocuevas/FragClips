@@ -10,6 +10,7 @@
 #include <map>
 #include <sstream>
 #include <timeapi.h>
+#include <functiondiscoverykeys_devpkey.h>
 
 using namespace fragclips;
 using namespace winrt;
@@ -70,19 +71,24 @@ static void Capture(HWND window, const std::map<std::wstring, std::wstring>& opt
     std::unique_ptr<VideoPipe> videoPipe;
     if (options.contains(L"--video-pipe")) videoPipe = std::make_unique<VideoPipe>(options.at(L"--video-pipe"));
     std::unique_ptr<AudioRecorder> game, mic;
-    if (mode != L"none") game = std::make_unique<AudioRecorder>(mode, process);
-    if (microphone) mic = std::make_unique<AudioRecorder>(L"microphone", process);
+    if (mode != L"none") game = std::make_unique<AudioRecorder>(mode, process,
+        options.contains(L"--output-device") && mode == L"system" ? options.at(L"--output-device") : L"");
+    if (microphone) mic = std::make_unique<AudioRecorder>(L"microphone", process,
+        options.contains(L"--microphone-device") ? options.at(L"--microphone-device") : L"");
     std::unique_ptr<FixtureAudioRenderer> tone;
     if (fixture && game) tone = std::make_unique<FixtureAudioRenderer>(); // prepare before the session origin
 
     JsonObject metadata;
-    Number(metadata, L"protocolVersion", 4);
+    Number(metadata, L"protocolVersion", 5);
     Text(metadata, L"videoTransport", videoPipe ? L"PrivateNamedPipe" : L"StdoutDiagnostic");
     Number(metadata, L"width", source.Width());
     Number(metadata, L"height", source.Height());
     Number(metadata, L"fps", fps);
     Number(metadata, L"seconds", seconds);
     Number(metadata, L"processId", process);
+    std::wostringstream windowValue;
+    windowValue << L"0x" << std::hex << reinterpret_cast<uintptr_t>(window);
+    Text(metadata, L"windowHandle", windowValue.str());
     Text(metadata, L"pixelFormat", nv12 ? L"nv12" : L"bgra");
     Text(metadata, L"backend", L"WindowsGraphicsCapture");
     Text(metadata, L"audioMode", mode);
@@ -102,6 +108,11 @@ static void Capture(HWND window, const std::map<std::wstring, std::wstring>& opt
     }
 
     if (videoPipe) videoPipe->Connect(20000, handshakeEncoderPid);
+    winrt::handle stopEvent;
+    if (options.contains(L"--stop-event")) {
+        stopEvent.attach(OpenEventW(SYNCHRONIZE, FALSE, options.at(L"--stop-event").c_str()));
+        if (!stopEvent) winrt::throw_last_error();
+    }
     const auto origin = Qpc100ns();
     if (replay) {
         // Exact 64-bit integer JSON avoids IEEE-754 double precision loss on long uptimes.
@@ -155,7 +166,16 @@ static void Capture(HWND window, const std::map<std::wstring, std::wstring>& opt
     }
 
     HighResolutionWaiter waiter;
-    for (int frame = 0; frame < seconds * fps; frame++) {
+    int targetFrames = seconds * fps, writtenFrames = 0;
+    bool sourceEnded = false, stoppedEarly = false;
+    for (int frame = 0; frame < targetFrames; frame++) {
+        if (source.Failed()) throw std::runtime_error("Windows Graphics Capture failed; this session was preserved for recovery.");
+        if (!stoppedEarly && replay && ((stopEvent && WaitForSingleObject(stopEvent.get(), 0) == WAIT_OBJECT_0) || source.Closed())) {
+            sourceEnded = source.Closed();
+            targetFrames = std::min(targetFrames, (frame / (fps * 2) + 1) * fps * 2);
+            stoppedEarly = true;
+        }
+        sourceEnded = sourceEnded || source.Closed();
         if (workerFailed.load()) {
             if (audioWorker.joinable()) { audioWorker.request_stop(); audioWorker.join(); }
             if (micWorker.joinable()) { micWorker.request_stop(); micWorker.join(); }
@@ -169,13 +189,13 @@ static void Capture(HWND window, const std::map<std::wstring, std::wstring>& opt
         const auto slotEnd = due + 10'000'000 / fps;
         const auto late = Qpc100ns() > slotEnd;
         if (late) lateSlots++;
-        if (source.Closed()) throw std::runtime_error("The selected source closed or capture failed.");
+        if (source.Closed() && !replay) throw std::runtime_error("The selected source closed or capture failed.");
         const auto beforeRead = Qpc100ns();
         bool updated = false;
         int64_t candidateTimestamp = 0;
         // Backpressure must not stamp a future source frame into a missed past CFR slot.
         // Repeat the last valid image for late slots instead; count the degradation explicitly.
-        if (!late && source.ReadLatest(candidate, candidateTimestamp, sequence)) {
+        if (!sourceEnded && !late && source.ReadLatest(candidate, candidateTimestamp, sequence)) {
             if (candidateTimestamp <= slotEnd) {
                 pixels.swap(candidate);
                 timestamp = candidateTimestamp;
@@ -200,13 +220,20 @@ static void Capture(HWND window, const std::map<std::wstring, std::wstring>& opt
             remaining -= static_cast<size_t>(written);
         }
         maxWrite100ns = std::max(maxWrite100ns, Qpc100ns() - beforeWrite);
-        if (replay && ((frame + 1) % fps == 0 || frame + 1 == seconds * fps)) {
-            progress << frame + 1 << ',' << Qpc100ns() << ',' << duplicates << ',' << lateSlots << '\n';
+        writtenFrames = frame + 1;
+        if (replay && ((frame + 1) % fps == 0 || frame + 1 == targetFrames)) {
+            progress << frame + 1 << ',' << Qpc100ns() << ',' << duplicates << ',' << lateSlots
+                << ',' << (!game || game->Connected() ? 1 : 0) << ',' << (!mic || mic->Connected() ? 1 : 0) << '\n';
             progress.flush();
             if (!progress) throw std::runtime_error("Cannot persist replay progress.");
         }
     }
 
+    videoPipe.reset(); // EOF closes the last video segment while audio drains its matching boundary.
+    if (stoppedEarly) {
+        waiter.WaitUntilQpc100ns(origin + static_cast<int64_t>(writtenFrames) * 10'000'000 / fps + 3'000'000);
+        audioWorker.request_stop(); micWorker.request_stop(); renderer.request_stop();
+    }
     if (audioWorker.joinable()) audioWorker.join();
     if (micWorker.joinable()) micWorker.join();
     if (renderer.joinable()) renderer.join();
@@ -221,7 +248,9 @@ static void Capture(HWND window, const std::map<std::wstring, std::wstring>& opt
         << "\"originQpc100ns\":" << origin
         << ",\"firstVideoQpc100ns\":" << firstTimestamp
         << ",\"receivedFrames\":" << source.Received()
-        << ",\"writtenFrames\":" << (seconds * fps)
+        << ",\"writtenFrames\":" << writtenFrames
+        << ",\"stoppedEarly\":" << (stoppedEarly ? "true" : "false")
+        << ",\"sourceEnded\":" << (sourceEnded ? "true" : "false")
         << ",\"duplicatedSlots\":" << duplicates
         << ",\"lateSlots\":" << lateSlots
         << ",\"rejectedFutureFrames\":" << rejectedFutureFrames
@@ -243,6 +272,34 @@ int wmain(int argc, wchar_t** argv) {
     try {
         Apartment apartment;
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        if (argc == 2 && std::wstring(argv[1]) == L"--list-audio-devices") {
+            auto enumerator = winrt::create_instance<IMMDeviceEnumerator>(__uuidof(MMDeviceEnumerator));
+            JsonArray list;
+            for (const auto flow : {eRender, eCapture}) {
+                winrt::com_ptr<IMMDeviceCollection> collection;
+                winrt::check_hresult(enumerator->EnumAudioEndpoints(flow, DEVICE_STATE_ACTIVE, collection.put()));
+                UINT count = 0;
+                winrt::check_hresult(collection->GetCount(&count));
+                for (UINT index = 0; index < count && index < 256; index++) {
+                    winrt::com_ptr<IMMDevice> endpoint;
+                    winrt::check_hresult(collection->Item(index, endpoint.put()));
+                    LPWSTR id = nullptr;
+                    winrt::check_hresult(endpoint->GetId(&id));
+                    JsonObject item;
+                    Text(item, L"id", id); CoTaskMemFree(id);
+                    Text(item, L"kind", flow == eCapture ? L"input" : L"output");
+                    winrt::com_ptr<IPropertyStore> properties;
+                    winrt::check_hresult(endpoint->OpenPropertyStore(STGM_READ, properties.put()));
+                    PROPVARIANT name{};
+                    winrt::check_hresult(properties->GetValue(PKEY_Device_FriendlyName, &name));
+                    Text(item, L"name", name.vt == VT_LPWSTR ? name.pwszVal : L"Dispositivo de audio");
+                    PropVariantClear(&name);
+                    list.Append(item);
+                }
+            }
+            std::cout << winrt::to_string(list.Stringify()) << '\n';
+            return 0;
+        }
         // Standalone, silent test game for end-to-end detection/hotkey verification.
         // It never captures anything; the normal application must select its window.
         if (argc == 2 && std::wstring(argv[1]) == L"--fixture-only") {

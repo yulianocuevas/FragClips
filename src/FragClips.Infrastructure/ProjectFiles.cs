@@ -1,6 +1,7 @@
 using System.Text.Json;
 using FragClips.Core.Capture;
 using FragClips.Core.Editing;
+using FragClips.Core.Input;
 
 namespace FragClips.Infrastructure;
 
@@ -29,7 +30,9 @@ public sealed record AppSettings(
     int Version, string Destination, string Encoder, string Audio, int Fps,
     int BufferSeconds, int ClipSeconds, string CaptureFormat = "0x0", int BitrateMbps = 50,
     bool SoundFeedback = true, bool MinimizeToTray = true, bool IncludeMicrophone = false,
-    string UpdateRepository = "yulianocuevas/FragClips", bool AutoCheckUpdates = true);
+    string UpdateRepository = "yulianocuevas/FragClips", bool AutoCheckUpdates = true,
+    Shortcut? RecordingShortcut = null, bool ShowCaptureOverlay = false,
+    string OutputAudioDevice = "", string MicrophoneDevice = "", string CaptureStorageDirectory = "");
 
 public static class SettingsFiles
 {
@@ -45,6 +48,15 @@ public static class SettingsFiles
 
     private static void Validate(AppSettings s)
     {
+        s.RecordingShortcut?.Validate();
+        if (s.CaptureStorageDirectory is null || (s.CaptureStorageDirectory.Length > 0 &&
+            (!Path.IsPathFullyQualified(s.CaptureStorageDirectory) || s.CaptureStorageDirectory.Length > 2048 ||
+             s.CaptureStorageDirectory.Any(char.IsControl) || s.CaptureStorageDirectory.StartsWith(@"\\", StringComparison.Ordinal) ||
+             s.CaptureStorageDirectory.StartsWith("//", StringComparison.Ordinal))))
+            throw new InvalidDataException("Carpeta de trabajo inválida.");
+        if (s.OutputAudioDevice is null || s.MicrophoneDevice is null || s.OutputAudioDevice.Length > 1024 || s.MicrophoneDevice.Length > 1024 ||
+            s.OutputAudioDevice.Any(char.IsControl) || s.MicrophoneDevice.Any(char.IsControl))
+            throw new InvalidDataException("Dispositivo de audio inválido.");
         if (s.Version != 1
             || !Path.IsPathFullyQualified(s.Destination)
             || !CaptureProfiles.IsValidFps(s.Fps)

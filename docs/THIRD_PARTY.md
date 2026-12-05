@@ -14,3 +14,7 @@ El instalador incluye los avisos de .NET y la licencia LGPLv3 de FFmpeg en `lice
 La compilación de FFmpeg procede de [FFmpeg-Builds, autobuild-2026-12-04-12-45](https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-12-04-12-45). Sus [recetas y dependencias](https://github.com/FFmpeg-Builds/FFmpeg-Builds) y la salida de `media/ffmpeg.exe -buildconf` describen las opciones utilizadas. `tooling.lock.json` fija archivo, ejecutables y hashes; Setup rechaza archivos distintos. El inventario detallado de dependencias opcionales y las decisiones para una distribución comercial siguen pendientes; esta alpha no acredita ese cierre.
 
 No hay relación ni afiliación con NVIDIA, AMD, Intel ni con los juegos detectados. Sus nombres identifican compatibilidad o perfiles.
+
+## Fuentes y avisos distribuidos
+
+La alpha incorpora los avisos de las dependencias en licenses/third-party y un inventario. Las [fuentes del motor](https://github.com/yulianocuevas/FragClips/releases/tag/third-party-20261204) se alojan junto al instalador en GitHub: FFmpeg, recetas y parches del proveedor, bibliotecas LGPL, LAME r7153, GLib y submódulos, y 352 fuentes Rust verificadas por Cargo.lock. Revisiones y SHA-256 en third-party/sources.lock.json e inventory.json. Los avisos de SQLitePCLRaw conservan la procedencia detallada en third-party/README.md. No se incluyen datos del usuario en esos archivos.

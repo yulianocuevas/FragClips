@@ -34,8 +34,8 @@
             </StackPanel>
           </Button>
         </StackPanel>
-        <Border Background="{StaticResource PillSurface}" BorderBrush="{StaticResource LineSubtle}" BorderThickness="1" CornerRadius="6" Padding="9,4" HorizontalAlignment="Left" VerticalAlignment="Center">
-          <TextBlock Text="{Binding ProjectSummary}" Foreground="{StaticResource Muted}" FontSize="11.5" TextWrapping="NoWrap"/>
+        <Border Background="{DynamicResource PillSurface}" BorderBrush="{DynamicResource LineSubtle}" BorderThickness="1" CornerRadius="6" Padding="9,4" HorizontalAlignment="Left" VerticalAlignment="Center">
+          <TextBlock Text="{Binding ProjectSummary}" Foreground="{DynamicResource Muted}" FontSize="11.5" TextWrapping="NoWrap"/>
         </Border>
       </DockPanel>
 
@@ -47,23 +47,23 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
           </Grid.RowDefinitions>
-          <Border Background="{StaticResource MediaSurface}" BorderBrush="{StaticResource LineSubtle}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+          <Border Background="{DynamicResource MediaSurface}" BorderBrush="{DynamicResource LineSubtle}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
             <Grid>
               <MediaElement x:Name="EditorPlayer" LoadedBehavior="Manual" UnloadedBehavior="Stop" Stretch="Uniform"
                             MediaOpened="PreviewMediaOpened" MediaEnded="PreviewMediaEnded" MediaFailed="EditorPlaybackFailed"/>
               <TextBlock x:Name="EditorPlaceholder"
                          Text="Añade clips desde Biblioteca y pulsa Vista previa para revisar el encuadre y audio."
-                         Foreground="{StaticResource Placeholder}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" FontSize="12" Margin="20"/>
+                         Foreground="{DynamicResource Placeholder}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" FontSize="12" Margin="20"/>
             </Grid>
           </Border>
           <DockPanel Grid.Row="1" Margin="0,8,0,4">
             <TextBlock x:Name="PreviewTimeReadout" DockPanel.Dock="Right" Text="00:00 / 00:00" FontSize="11.5"
-                       Foreground="{StaticResource Muted}" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                       Foreground="{DynamicResource Muted}" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" Margin="10,0,0,0"/>
             <Slider x:Name="PreviewSeekSlider" Minimum="0" Maximum="1" Value="0" IsEnabled="False"
                     PreviewMouseDown="SeekStart" PreviewMouseUp="SeekEnd" ValueChanged="SeekChanged"
                     AutomationProperties.Name="Posición de la vista previa"/>
           </DockPanel>
-          <Border Grid.Row="2" BorderBrush="{StaticResource LineSubtle}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
+          <Border Grid.Row="2" BorderBrush="{DynamicResource LineSubtle}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
             <DockPanel>
               <StackPanel x:Name="PreviewMarkActions" IsEnabled="False" DockPanel.Dock="Right" Orientation="Horizontal">
                 <Button Click="MarkInHere" IsEnabled="{Binding HasSelectedSegment}" MinHeight="30" Padding="9,5" Margin="0,0,5,0"
@@ -91,7 +91,7 @@
               <StackPanel Orientation="Horizontal">
                 <Button Click="PreviewProject" IsEnabled="{Binding CanEdit}" MinHeight="30" Padding="10,5" Margin="0,0,6,0">
                   <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE768;" Style="{StaticResource Icon}" FontSize="11" Foreground="{StaticResource Accent}" Margin="0,0,6,0"/>
+                    <TextBlock Text="&#xE768;" Style="{StaticResource Icon}" FontSize="11" Foreground="{DynamicResource Accent}" Margin="0,0,6,0"/>
                     <TextBlock Text="Vista previa" FontSize="12"/>
                   </StackPanel>
                 </Button>
@@ -132,12 +132,12 @@
                 <DataTemplate>
                   <StackPanel Margin="6,3">
                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Text="{Binding Summary}" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,2,0,0"/>
+                    <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,2,0,0"/>
                   </StackPanel>
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
-            <TextBlock Text="Sin segmentos todavía. Añade uno o más clips desde Biblioteca." Foreground="{StaticResource Placeholder}"
+            <TextBlock Text="Sin segmentos todavía. Añade uno o más clips desde Biblioteca." Foreground="{DynamicResource Placeholder}"
                        FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center">
               <TextBlock.Style>
                 <Style TargetType="TextBlock">
@@ -179,7 +179,7 @@
               </Grid>
 
               <DockPanel Margin="0,0,0,2">
-                <TextBlock DockPanel.Dock="Right" Text="{Binding ClipVolumePercent}" Foreground="{StaticResource Accent}" FontSize="11" FontWeight="SemiBold"/>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding ClipVolumePercent}" Foreground="{DynamicResource Accent}" FontSize="11" FontWeight="SemiBold"/>
                 <TextBlock Text="VOLUMEN DEL CLIP" Style="{StaticResource Label}" Margin="0"/>
               </DockPanel>
               <Slider Minimum="0" Maximum="2" TickFrequency="0.05" IsSnapToTickEnabled="True"
@@ -191,7 +191,7 @@
                   <ColumnDefinition Width="*"/>
                   <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Quitar mi voz (solo juego)" FontSize="12" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+                <TextBlock Text="Quitar mi voz (solo juego)" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
                 <CheckBox Grid.Column="1" IsChecked="{Binding MuteSegmentVoice}" Style="{StaticResource ToggleSwitch}"
                           AutomationProperties.Name="Quitar mi voz y dejar solo audio del juego"/>
               </Grid>
@@ -222,11 +222,11 @@
               </Grid>
             </StackPanel>
 
-            <Border Height="1" Background="{StaticResource LineSubtle}" Margin="0,10"/>
+            <Border Height="1" Background="{DynamicResource LineSubtle}" Margin="0,10"/>
 
             <!-- Music Track -->
             <TextBlock Text="MÚSICA DE FONDO" Style="{StaticResource Label}"/>
-            <TextBlock Text="{Binding MusicLabel}" FontSize="11.5" Foreground="{StaticResource Muted}" Margin="0,0,0,6" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Text="{Binding MusicLabel}" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,0,0,6" TextTrimming="CharacterEllipsis"/>
             <Grid Margin="0,0,0,8">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition/>
@@ -238,14 +238,14 @@
             </Grid>
 
             <DockPanel Margin="0,0,0,2">
-              <TextBlock DockPanel.Dock="Right" Text="{Binding MusicVolumePercent}" Foreground="{StaticResource Accent}" FontSize="11" FontWeight="SemiBold"/>
+              <TextBlock DockPanel.Dock="Right" Text="{Binding MusicVolumePercent}" Foreground="{DynamicResource Accent}" FontSize="11" FontWeight="SemiBold"/>
               <TextBlock Text="VOLUMEN DE MÚSICA" Style="{StaticResource Label}" Margin="0"/>
             </DockPanel>
             <Slider Minimum="0" Maximum="2" TickFrequency="0.05" IsSnapToTickEnabled="True"
                     Value="{Binding MusicVolumeValue,Mode=TwoWay}" Margin="0,2,0,8"
                     AutomationProperties.Name="Volumen de música"/>
 
-            <Border Height="1" Background="{StaticResource LineSubtle}" Margin="0,8"/>
+            <Border Height="1" Background="{DynamicResource LineSubtle}" Margin="0,8"/>
 
             <!-- Export Format -->
             <TextBlock Text="SALIDA MP4" Style="{StaticResource Label}" Margin="0,2,0,4"/>
@@ -263,7 +263,7 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
               </Grid.ColumnDefinitions>
-              <TextBlock Text="Recorte centrado (llenar)" FontSize="12" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+              <TextBlock Text="Recorte centrado (llenar)" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
               <CheckBox Grid.Column="1" IsChecked="{Binding CropToFill}" Style="{StaticResource ToggleSwitch}"
                         AutomationProperties.Name="Llenar encuadre con recorte centrado"/>
             </Grid>
@@ -272,20 +272,20 @@
         </ScrollViewer>
 
         <!-- Pinned Export Footer -->
-        <Border Grid.Row="1" BorderBrush="{StaticResource LineSubtle}" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,6,0,0">
+        <Border Grid.Row="1" BorderBrush="{DynamicResource LineSubtle}" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,6,0,0">
           <StackPanel>
             <ProgressBar IsIndeterminate="True" Margin="0,0,0,8"
                          Visibility="{Binding Exporting,Converter={StaticResource VisibleWhenTrue}}"/>
-            <Border Background="{StaticResource CalloutSurface}" BorderBrush="{StaticResource LineSubtle}" BorderThickness="1"
+            <Border Background="{DynamicResource CalloutSurface}" BorderBrush="{DynamicResource LineSubtle}" BorderThickness="1"
                     CornerRadius="7" Padding="10,7" Margin="0,0,0,8">
-              <TextBlock Text="{Binding EditorStatus}" Foreground="{StaticResource Muted}" FontSize="11.5"
+              <TextBlock Text="{Binding EditorStatus}" Foreground="{DynamicResource Muted}" FontSize="11.5"
                          AutomationProperties.AutomationId="EditorStatus"
                          automation:AutomationProperties.LiveSetting="Polite"/>
             </Border>
             <Button Click="ExportProject" IsEnabled="{Binding CanEdit}" Style="{StaticResource PrimaryButton}" Margin="0">
               <StackPanel Orientation="Horizontal">
-                <TextBlock Text="&#xEDE1;" Style="{StaticResource Icon}" FontSize="13" Foreground="White" Margin="0,0,7,0"/>
-                <TextBlock Text="Exportar MP4…" Foreground="White" FontWeight="SemiBold"/>
+                <TextBlock Text="&#xEDE1;" Style="{StaticResource Icon}" FontSize="13" Foreground="{DynamicResource PrimaryText}" Margin="0,0,7,0"/>
+                <TextBlock Text="Exportar MP4…" Foreground="{DynamicResource PrimaryText}" FontWeight="SemiBold"/>
               </StackPanel>
             </Button>
             <Button Content="Cancelar exportación" Click="CancelExport" Style="{StaticResource DangerButton}" Margin="0,6,0,0"

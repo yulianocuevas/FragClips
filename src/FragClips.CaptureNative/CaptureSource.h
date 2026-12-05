@@ -22,12 +22,14 @@ public:
     uint64_t Received() const { return state_->received.load(); }
     uint64_t Resizes() const { return resizes_; }
     bool Closed() const { return state_->closed.load(); }
+    bool Failed() const { return state_->failed.load(); }
 private:
     struct FrameState {
         winrt::Windows::Graphics::Capture::Direct3D11CaptureFrame latest{nullptr};
         std::mutex mutex;
         std::condition_variable frameReady;
         std::atomic<bool> closed{false};
+        std::atomic<bool> failed{false};
         std::atomic<uint64_t> received{0};
         uint64_t sequence = 0;
     };

@@ -11,3 +11,5 @@ artifacts/
 *.dmp
 # Informes de la máquina y sesiones locales; conservar fuera del repositorio público.
 /docs/evidence/
+# Avisos individuales se conservan en el paquete de fuentes; el repo incluye el texto consolidado.
+/third-party/licenses/dependencies/

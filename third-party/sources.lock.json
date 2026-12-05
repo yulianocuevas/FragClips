@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "ffmpegCommit": "dda796fddf41aaf3131fd154c56f367fed1d9cff",
+  "recipeCommit": "451e14d68f79cb7aa7916ff7f50961fc306ffb1f",
+  "page": "https://github.com/yulianocuevas/FragClips/releases/tag/third-party-20261204",
+  "url": "https://github.com/yulianocuevas/FragClips/releases/download/third-party-20261204/FFmpeg-sources-n8.1.4-20261204.zip",
+  "sha256": "011342422e1cedecf3c65d34496d292ea953b8b3f0798c1eef9951bb56c40ae3",
+  "bytes": 409747772
+}

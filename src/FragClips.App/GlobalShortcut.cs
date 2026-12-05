@@ -11,11 +11,13 @@ internal sealed class GlobalShortcut : IDisposable
     private readonly Action pressed;
     private int registeredId;
     private Shortcut? current;
+    private readonly int firstId;
 
-    public GlobalShortcut(nint window, Action pressed)
+    public GlobalShortcut(nint window, Action pressed, int firstId = 0x6101)
     {
         source = HwndSource.FromHwnd(window) ?? throw new InvalidOperationException("Ventana aún no inicializada.");
         this.pressed = pressed;
+        this.firstId = firstId;
         source.AddHook(Receive);
     }
 
@@ -36,7 +38,7 @@ internal sealed class GlobalShortcut : IDisposable
             message = "Atajo global activo: " + Display(shortcut);
             return true;
         }
-        var nextId = registeredId == 0x6101 ? 0x6102 : 0x6101;
+        var nextId = registeredId == firstId ? firstId + 1 : firstId;
         // Acquire first: a rejected replacement must preserve the working shortcut.
         if (!RegisterHotKey(source.Handle, nextId, shortcut.Modifiers | 0x4000, shortcut.Key))
         {

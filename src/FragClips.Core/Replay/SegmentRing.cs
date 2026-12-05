@@ -67,6 +67,11 @@ public sealed class SegmentRing
 
     public void Release(Guid reservationId) { lock (gate) reservations.Remove(reservationId); }
 
+    public IReadOnlyList<ReplaySegment> ClosedAfter(int index)
+    {
+        lock (gate) return segments.Values.Where(s => s.Index > index).ToArray();
+    }
+
     public IReadOnlyList<ReplaySegment> EvictExpired()
     {
         lock (gate)

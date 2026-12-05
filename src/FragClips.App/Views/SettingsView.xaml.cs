@@ -7,18 +7,49 @@ namespace FragClips.App.Views;
 
 public partial class SettingsView : UserControl
 {
+    private void OpenThirdPartyNotices(object sender, RoutedEventArgs e) { Model?.OpenThirdPartyNotices(); }
+    private void ChooseCaptureStorage(object sender, RoutedEventArgs e)
+    {
+        if (Model is null) return;
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = "Unidad o carpeta para el trabajo privado de FragClips" };
+        if (dialog.ShowDialog(Window.GetWindow(this)) == true) Model.ChooseCaptureStorage(dialog.FolderName);
+    }
+    private async void RefreshAudioDevices(object sender, RoutedEventArgs e)
+    { if (Model is not null) await Model.RefreshAudioDevicesAsync(); }
     private async void OrganizeLegacyStorage(object sender, RoutedEventArgs e)
     { if (DataContext is MainViewModel model) await model.OrganizeLegacyStorageAsync(); }
     private void OpenInternalStorage(object sender, RoutedEventArgs e)
     { if (DataContext is MainViewModel model) model.OpenInternalStorage(); }
     private Shortcut? candidate;
+    private Shortcut? recordingCandidate;
     public event Func<Shortcut, (bool Assigned, string Message)>? ShortcutApplyRequested;
+    public event Func<Shortcut, (bool Assigned, string Message)>? RecordingShortcutApplyRequested;
 
     public SettingsView() => InitializeComponent();
 
     private MainViewModel? Model => DataContext as MainViewModel;
 
-    public bool IsCapturingShortcut => ShortcutInput.IsKeyboardFocused;
+    public bool IsCapturingShortcut => ShortcutInput.IsKeyboardFocused || RecordingShortcutInput.IsKeyboardFocused;
+    public void SyncRecordingShortcut(string label) { RecordingShortcutInput.Text = label; recordingCandidate = null; }
+    private void CaptureRecordingShortcut(object sender, KeyEventArgs e)
+    {
+        if (Model is null) return;
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (key == Key.Tab) return;
+        e.Handled = true;
+        if (key == Key.Escape) { SyncRecordingShortcut(Model.RecordingShortcutLabel); return; }
+        if (key is Key.LeftAlt or Key.RightAlt or Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift or Key.LWin or Key.RWin) return;
+        var pending = new Shortcut((uint)Keyboard.Modifiers, (uint)KeyInterop.VirtualKeyFromKey(key));
+        try { pending.Validate(); recordingCandidate = pending; RecordingShortcutInput.Text = GlobalShortcut.Display(pending); }
+        catch (ArgumentException ex) { Model.SetShortcutStatus(ex.Message); }
+    }
+    private void ApplyRecordingShortcut(object sender, RoutedEventArgs e)
+    {
+        if (Model is null || recordingCandidate is null || RecordingShortcutApplyRequested is null) return;
+        var (assigned, message) = RecordingShortcutApplyRequested(recordingCandidate);
+        if (assigned) { Model.AssignRecordingShortcut(recordingCandidate, message); SyncRecordingShortcut(Model.RecordingShortcutLabel); }
+        else Model.SetShortcutStatus(message);
+    }
 
     public void SyncShortcutDisplay(string label)
     {
@@ -30,6 +61,11 @@ public partial class SettingsView : UserControl
     public void CapturePendingFromCurrent()
     {
         if (Model is null) return;
+        if (RecordingShortcutInput.IsKeyboardFocused) {
+            recordingCandidate = Model.RecordingShortcut;
+            RecordingShortcutInput.Text = Model.RecordingShortcutLabel;
+            return;
+        }
         candidate = Model.SaveShortcut;
         ShortcutInput.Text = Model.ShortcutLabel;
         ApplyShortcutButton.IsEnabled = true;

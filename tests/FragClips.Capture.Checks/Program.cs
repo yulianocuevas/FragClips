@@ -7,6 +7,8 @@ using FragClips.EngineHost.Windows;
 using FragClips.EngineHost.Replay;
 using FragClips.Core.Replay;
 
+if(args.Length==4 && args[0]=="recording") return await RecordingChecks.RunAsync(args);
+
 if(args.Length==4 && args[0]=="publication")
 {
     var publicationFfmpeg=args[1];var publicationNative=args[2];var folder=args[3];
@@ -48,6 +50,14 @@ if(args.Length==1 && args[0]=="control")
     var extended=new ReplayControl(1000);extended.Activate();
     for(var i=0;i<1000;i++){if(!extended.TrySave(5)||!extended.TryRead(out _))throw new Exception("Sesión extendida truncada a 20 guardados.");extended.Complete();}
     if(extended.TrySave(5)||extended.Outstanding!=0)throw new Exception("Sesión extendida sin límite.");extended.Deactivate();
+    var recordingControl = new ReplayControl(); recordingControl.Activate();
+    if(!recordingControl.TryStartRecording() || recordingControl.TryStartRecording() || !recordingControl.ReadRecording(out var recordingStarted) || !recordingStarted)
+        throw new Exception("Inicio duplicado de grabación.");
+    if(!recordingControl.TryStopRecording() || recordingControl.TryStopRecording() || !recordingControl.ReadRecording(out var recordingStopped) || recordingStopped)
+        throw new Exception("Cierre duplicado de grabación.");
+    recordingControl.RecordingCompleted(); recordingControl.RequestStop();
+    if(recordingControl.TrySave(5) || recordingControl.TryStartRecording())throw new Exception("Se aceptaron órdenes tras solicitar el cierre.");
+    recordingControl.Deactivate();
     Console.WriteLine("PASS: control en vivo acotado, pendientes hasta completar y límites de sesión.");
     return 0;
 }

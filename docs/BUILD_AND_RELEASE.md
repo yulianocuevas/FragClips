@@ -96,3 +96,9 @@ No distribuir .tools/ ni convertir la alpha local en una publicación comercial.
 ## Publicación GitHub autorizada (5 de diciembre de 2026)
 
 La autorización expresa del usuario permite publicar código y alpha en yulianocuevas/FragClips y sustituye las restricciones históricas de publicación local de este documento. El workflow CI publica una versión nueva de main únicamente después de compilar, comprobar y empaquetar. Se verifica el digest remoto del MSI antes de activar la release Latest. Para una publicación local ya probada: scripts/Publish-GitHubRelease.ps1 -SkipBuild -Target <commit> -NotesFile <archivo>. No se elige una licencia propia ni se firma el binario con esta operación. Véase THIRD_PARTY.md.
+
+## Verificación 0.2 y temporales
+
+Common/Build-Native colocan TEMP y TMP en .tools/temp del proyecto, solo para el proceso actual. Esto permite compilar en D: cuando C: está lleno; no cambia variables globales ni borra archivos personales. Build-Package copia avisos consolidados, inventario y referencia de fuentes desde third-party/. No empaquetar sus archivos de caché ni fuentes en el MSI.
+
+CI compila con acciones oficiales fijadas por SHA y comprueba instalación/desinstalación del MSI en el runner limpio antes de publicar. No reemplaza la validación de una actualización en el equipo del usuario ni los ensayos largos/hardware real. Las pruebas gráficas usan App.Checks ui con rutas aisladas y AppPaths.IsDiagnostic: no crean icono de bandeja ni cambian el inicio de Windows. Nunca cerrar ni sobrescribir la app instalada del usuario para revisar una copia.

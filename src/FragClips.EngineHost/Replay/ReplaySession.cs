@@ -39,6 +39,12 @@ internal static class ReplaySession
             throw new ArgumentException("Carpeta absoluta nueva requerida.");
 
         Directory.CreateDirectory(directory);
+        using var sessionLock = new FileStream(Path.Combine(directory, "session.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        var stopEventName = @"Local\FragClips.Stop." + Guid.NewGuid().ToString("N");
+        using var stopSignal = new EventWaitHandle(false, EventResetMode.ManualReset, stopEventName);
+        await File.WriteAllTextAsync(Path.Combine(directory, "session-info.json"), JsonSerializer.Serialize(new ReplaySessionInfo(
+            1, request.Capture.Fps, request.Capture.Audio != CaptureAudioMode.None, request.Capture.Microphone,
+            Path.GetFullPath(clipOutputDirectory ?? Path.Combine(directory, "clips")), clipNamePrefix)), cancellationToken);
         var store = new ReplayStore(directory, TimeSpan.FromSeconds(request.BufferSeconds),
             request.Capture.Audio != CaptureAudioMode.None, request.Capture.Microphone);
         store.CheckBudget(request.MaximumBufferBytes);
@@ -57,9 +63,13 @@ internal static class ReplaySession
             "--audio", captureRequest.Audio.ToString().ToLowerInvariant(), "--microphone", captureRequest.Microphone ? "true" : "false",
             "--metadata", source, "--report", nativeReport, "--session-start", started, "--progress-file", progressFile,
             "--audio-file", Path.Combine(store.Buffer, "audio"), "--mic-file", Path.Combine(store.Buffer, "microphone"),
-            "--video-pipe", videoPipe, "--pixel-format", "nv12"
+            "--video-pipe", videoPipe, "--pixel-format", "nv12", "--stop-event", stopEventName
         };
         if (adapterLuid != 0) nativeArgs.AddRange(["--adapter-luid", $"0x{adapterLuid:X}"]);
+        if (captureRequest.Audio == CaptureAudioMode.System && captureRequest.OutputAudioDevice.Length > 0)
+            nativeArgs.AddRange(["--output-device", captureRequest.OutputAudioDevice]);
+        if (captureRequest.Microphone && captureRequest.MicrophoneDevice.Length > 0)
+            nativeArgs.AddRange(["--microphone-device", captureRequest.MicrophoneDevice]);
         if (diagnosticExitDelayMs > 0) nativeArgs.AddRange(["--exit-delay-ms", Number(diagnosticExitDelayMs)]);
         if (captureRequest.Source == CaptureSourceKind.Fixture) nativeArgs.Add("--fixture");
         else nativeArgs.AddRange(["--window", $"0x{captureRequest.WindowHandle:X}"]);
@@ -90,6 +100,9 @@ internal static class ReplaySession
         var duplicatedSlots = 0;
         var lateSlots = 0;
         double currentElapsed = 0;
+        var audioDegraded = false;
+        var recording = new RecordingCoordinator(store, ffmpeg, captureRequest.Fps, clipOutputDirectory, clipNamePrefix,
+            publicationDirectory, r => updates?.Report(new ReplayUpdate("Grabación", currentElapsed, nativeFrames, pending) { Recording = r }), control);
 
         try
         {
@@ -103,7 +116,7 @@ internal static class ReplaySession
                 await Task.Delay(20, token);
             }
             using var metadata = await NativeMetadata.ReadAsync(source, token);
-            if (!metadata.RootElement.TryGetProperty("protocolVersion", out var protocol) || protocol.GetInt32() < 4
+            if (!metadata.RootElement.TryGetProperty("protocolVersion", out var protocol) || protocol.GetInt32() < 5
                 || metadata.RootElement.GetProperty("videoTransport").GetString() != "PrivateNamedPipe"
                 || metadata.RootElement.GetProperty("pixelFormat").GetString() != "nv12")
                 throw new InvalidOperationException("Helper nativo antiguo. Ejecuta Build-Native.ps1 antes de probar replay.");
@@ -180,7 +193,9 @@ internal static class ReplaySession
             using var start = await NativeMetadata.ReadAsync(started, token);
             var origin = ReadInt64Flexible(start.RootElement.GetProperty("originQpc100ns"));
             control?.Activate();
-            updates?.Report(new ReplayUpdate("Capturando", 0, 0, 0));
+            var confirmedWindow = metadata.RootElement.TryGetProperty("windowHandle", out var confirmed)
+                ? Convert.ToUInt64(confirmed.GetString()![2..], 16) : captureRequest.WindowHandle;
+            updates?.Report(new ReplayUpdate("Capturando", 0, 0, 0) { SourceWindowHandle = confirmedWindow });
 
             var writer = new ReplayClipWriter(store, ffmpeg, captureRequest.Fps,
                 captureRequest.Source == CaptureSourceKind.Fixture,
@@ -214,6 +229,7 @@ internal static class ReplaySession
             while (true)
             {
                 token.ThrowIfCancellationRequested();
+                if (control?.IsStopRequested == true) stopSignal.Set();
                 store.Ingest();
                 foreach (var last in progressLines.Read(progressFile))
                 {
@@ -224,9 +240,11 @@ internal static class ReplaySession
                         duplicatedSlots = int.Parse(fields[2], CultureInfo.InvariantCulture);
                         lateSlots = int.Parse(fields[3], CultureInfo.InvariantCulture);
                     }
+                    if (fields.Length >= 6) audioDegraded = fields[4] == "0" || fields[5] == "0";
                 }
                 var elapsed = Math.Max(0, (Clock100ns() - origin) / (double)TimeSpan.TicksPerSecond);
                 Volatile.Write(ref currentElapsed, elapsed);
+                await recording.TickAsync(elapsed, false, token);
 
                 var dueSaves = new List<(ScheduledReplaySave Save, bool IsLive)>();
                 while (next < scheduled.Length && elapsed >= scheduled[next].AtSeconds)
@@ -292,7 +310,7 @@ internal static class ReplaySession
                 if (elapsed - lastUpdate >= 0.5)
                 {
                     updates?.Report(new ReplayUpdate("Capturando", elapsed, Volatile.Read(ref nativeFrames),
-                        Volatile.Read(ref pending), null, duplicatedSlots, lateSlots));
+                        Volatile.Read(ref pending), null, duplicatedSlots, lateSlots) { AudioDegraded = audioDegraded });
                     lastUpdate = elapsed;
                 }
                 if (capture.HasExited && encode.HasExited) break;
@@ -314,6 +332,7 @@ internal static class ReplaySession
 
             store.Ingest();
             store.ProducerCompleted = true;
+            await recording.TickAsync(Volatile.Read(ref nativeFrames) / (double)captureRequest.Fps, true, token);
             saves.Writer.TryComplete();
             await worker;
             store.EvictExpired();
@@ -331,6 +350,8 @@ internal static class ReplaySession
                 limitation = "WGC/readback CPU con NV12 extremo a extremo; duraciones prolongadas experimentales. Clips rápidos alineados a GOP de 2 s."
             }, JsonOptions);
             await File.WriteAllTextAsync(Path.Combine(directory, "replay-report.json"), report, token);
+            if (!recording.HasUnfinished && results.All(c => c.Status is "Published" or "RejectedQueueFull" or "RejectedSessionLimit"))
+                await File.WriteAllTextAsync(Path.Combine(directory, "completed.json"), "{}", token);
             return report;
         }
         catch (Exception error)
@@ -356,6 +377,7 @@ internal static class ReplaySession
             EncoderDiscovery.EndLiveCapture();
             control?.Deactivate();
             linked.Cancel();
+            await recording.DrainAsync();
             saves.Writer.TryComplete();
             ProcessRunner.KillProcessTree(capture);
             ProcessRunner.KillProcessTree(encode);

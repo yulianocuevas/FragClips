@@ -29,8 +29,8 @@ struct ActivationHandler : winrt::implements<ActivationHandler, IActivateAudioIn
     }
 };
 
-AudioRecorder::AudioRecorder(const std::wstring& mode, DWORD targetProcess)
-    : mode_(mode), targetProcess_(targetProcess) {
+AudioRecorder::AudioRecorder(const std::wstring& mode, DWORD targetProcess, const std::wstring& endpointId)
+    : mode_(mode), endpointId_(endpointId), targetProcess_(targetProcess) {
     InitializeClient();
 }
 
@@ -58,8 +58,14 @@ void AudioRecorder::InitializeClient() {
     } else {
         const auto enumerator = winrt::create_instance<IMMDeviceEnumerator>(__uuidof(MMDeviceEnumerator));
         com_ptr<IMMDevice> endpoint;
-        check_hresult(enumerator->GetDefaultAudioEndpoint(mode_ == L"microphone" ? eCapture : eRender,
-            mode_ == L"microphone" ? eCommunications : eConsole, endpoint.put()));
+        if (endpointId_.empty()) {
+            check_hresult(enumerator->GetDefaultAudioEndpoint(mode_ == L"microphone" ? eCapture : eRender,
+                mode_ == L"microphone" ? eCommunications : eConsole, endpoint.put()));
+            LPWSTR id = nullptr;
+            check_hresult(endpoint->GetId(&id));
+            endpointId_ = id;
+            CoTaskMemFree(id);
+        } else check_hresult(enumerator->GetDevice(endpointId_.c_str(), endpoint.put()));
         check_hresult(endpoint->Activate(__uuidof(IAudioClient), CLSCTX_ALL, nullptr, client_.put_void()));
     }
     format_.wFormatTag = WAVE_FORMAT_PCM;
@@ -75,14 +81,15 @@ void AudioRecorder::InitializeClient() {
 }
 
 bool AudioRecorder::TryReconnect(std::stop_token stop) {
-    // Only reconnect default/process endpoints on explicit device invalidation; never switch microphone mode.
-    for (int attempt = 0; attempt < 5 && !stop.stop_requested(); attempt++) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(150 * (attempt + 1)));
+    // Reopen exactly the selected endpoint. Never follow a newly selected default microphone.
+    connected_.store(false);
+    for (int attempt = 0; attempt < 1 && !stop.stop_requested(); attempt++) {
         try {
             InitializeClient();
             check_hresult(client_->Start());
             stats_.reconnects++;
             stats_.discontinuities++;
+            connected_.store(true);
             return true;
         } catch (...) {
             capture_ = nullptr;
@@ -197,10 +204,15 @@ void AudioRecorder::RecordSegments(int seconds, int64_t origin, const std::files
     bool hasCursor = false;
     int64_t nextExpectedFrame = 0;
     bool deviceAlive = true;
+    int64_t reconnectAt = 0;
 
     check_hresult(client_->Start());
     try {
         while (!stop.stop_requested() && nextChunk * chunkFrames < totalFrames) {
+            if (!deviceAlive && Qpc100ns() >= reconnectAt) {
+                deviceAlive = TryReconnect(stop);
+                reconnectAt = Qpc100ns() + 5'000'000;
+            }
             UINT32 next = 0;
             if (deviceAlive) {
                 const HRESULT hrNext = capture_->GetNextPacketSize(&next);

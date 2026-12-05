@@ -63,6 +63,14 @@ foreach ($notice in @('LICENSE.txt', 'ThirdPartyNotices.txt')) {
     }
 }
 
+$thirdPartyRoot = Join-Path $projectRoot 'third-party'
+$thirdPartyDestination = Join-Path $payloadRoot 'licenses\third-party'
+New-Item -ItemType Directory -Path $thirdPartyDestination -Force | Out-Null
+Get-ChildItem -LiteralPath (Join-Path $thirdPartyRoot 'licenses') -File | Copy-Item -Destination $thirdPartyDestination -Force
+Copy-Item -LiteralPath (Join-Path $thirdPartyRoot 'inventory.json') -Destination (Join-Path $payloadRoot 'licenses\inventory.json') -Force
+Copy-Item -LiteralPath (Join-Path $thirdPartyRoot 'sources.lock.json') -Destination (Join-Path $payloadRoot 'licenses\sources.lock.json') -Force
+$sourceInfo = Get-Content -LiteralPath (Join-Path $thirdPartyRoot 'sources.lock.json') -Raw | ConvertFrom-Json
+
 # Dynamically collect NuGet dependencies and license notices from packages.lock.json.
 $lockFilePath = Join-Path $projectRoot 'src\FragClips.Infrastructure\packages.lock.json'
 $nugetSummaryLines = [Collections.Generic.List[string]]::new()
@@ -94,18 +102,22 @@ if (Test-Path -LiteralPath $lockFilePath) {
 
 $nugetBlock = if ($nugetSummaryLines.Count -gt 0) { $nugetSummaryLines -join "`r`n" } else { '  (sin paquetes NuGet externos)' }
 $noticesText = @"
-FRAGCLIPS $($versionInfo.FullVersion) — ALPHA LOCAL
+FRAGCLIPS $($versionInfo.FullVersion) — ALPHA
 
 Este paquete instala la aplicación gráfica, un runtime privado .NET y el motor multimedia local. No requiere SDK .NET ni las carpetas del proyecto. No inicia capturas ni instala drivers al terminar.
 
-Uso de prueba local. No es una publicación comercial ni una distribución autorizada a terceros: aún deben cerrarse el inventario completo de dependencias de FFmpeg, fuentes correspondientes, avisos y decisiones de licencia/firma. El código propio no recibe una licencia por este documento.
+Distribución alpha autorizada por el titular del proyecto. Sin firma de código por elección del usuario. El código propio no recibe una licencia de código abierto por este documento. Esta entrega no certifica requisitos comerciales ni compatibilidad universal.
 
-.NET/WPF (SDK $($tooling.dotnet.version)): Microsoft, licencia MIT; avisos incluidos en licenses/.
+.NET/WPF: runtime privado 10.0.15, compilado con SDK $($tooling.dotnet.version). Microsoft, licencia MIT; avisos incluidos en licenses/.
 Paquetes NuGet fijados (packages.lock.json):
 $nugetBlock
 FFmpeg $($tooling.ffmpeg.version): build LGPLv3 compartido, sin enable-gpl/nonfree. No está modificado; DLL separadas en media/. Licencia completa incluida en licenses/FFmpeg-LGPLv3.txt. Sitio: https://ffmpeg.org/legal.html
-Origen del build y recetas: https://github.com/FFmpeg-Builds/FFmpeg-Builds
-Las licencias y condiciones de las dependencias opcionales requieren revisión separada antes de publicar.
+Origen del build: https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-12-04-12-45
+Fuentes, recetas/parches y dependencias: $($sourceInfo.page)
+Archivo de fuentes: $($sourceInfo.url)
+SHA256 fuentes: $($sourceInfo.sha256)
+Los binarios del proveedor no fueron modificados. Sus DLL están separadas y pueden reemplazarse por una compilación compatible. No se restringe la ingeniería inversa necesaria para depurar modificaciones de estos componentes.
+Avisos de dependencias y paquetes: licenses/third-party/. Inventario de fuentes/avisos: licenses/inventory.json. Se conservan también avisos de opciones de las recetas que no son funciones de FragClips. Las condiciones de patentes, marcas y distribución comercial requieren revisión según el uso y jurisdicción.
 
 Configuración/biblioteca: %LOCALAPPDATA%\FragClips. Clips: carpeta Vídeos\FragClips o destino elegido. Desinstalar conserva esos datos. No se incluyen clips personales ni símbolos PDB en el paquete.
 "@

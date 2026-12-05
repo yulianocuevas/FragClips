@@ -1,7 +1,18 @@
 # Roadmap
 
-Actualizado: 2026-12-05. No se asignan fechas de entrega hasta validar el pipeline y conocer recursos disponibles.
+Actualizado: 2026-12-05 (0.2.0-alpha). No se asignan fechas de entrega hasta validar el pipeline y conocer recursos disponibles.
 
+## Incremento 0.2.0-alpha
+
+El usuario autoriza completar los pendientes y comunica un clip real correcto; no proporciona todavía juego, resolución ni FPS de esa sesión. No se convierte ese reporte en certificación de todos los equipos. Acepta continuar sin firma por no disponer de certificado.
+
+Implementados: grabación continua junto al replay (retención de segmentos cerrados con límite 32 GiB y reserva de finalización), atajo independiente personalizable, cierre ordenado del motor, recuperación explícita de búfer/grabaciones y MKV abierto, selección/reconexión al mismo endpoint de audio, indicador separado sin inyección, contraste del sistema y uso en ventanas pequeñas. Las pruebas UI quedan aisladas y sin bandeja. Trabajo privado configurable en otra unidad, sin mover clips anteriores.
+
+Verificados con fuentes propias: grabación mayor al búfer con clip simultáneo y rotación, cierre nativo, interrupción real/recuperación, fragmento truncado, idempotencia y hashes originales. UI: grabación de 27 s con búfer de 15 s, atajo y clip simultáneo. QSV con audio de proceso propio 120 s: archivos válidos; jitter de un par de pulsos iniciales hasta 77 ms y final 11 ms, por lo que no se certifica estabilidad AV prolongada. NVENC 1440p60 produce archivos válidos, conservando repeticiones medidas. Core, headless, render y empaquetado se verifican por CI; instalación/desinstalación se añade al runner limpio.
+
+Se conservan fuentes, recetas/parches y avisos del motor con hashes en una release auxiliar y en el instalador. La licencia propia no se decide por este incremento. No se declaran resueltos derechos comerciales de patentes/marcas ni aceptación P0 universal.
+
+Pendientes externos o de validación: AMD físico y más equipos, juegos reales/fullscreen exclusivo/anti-cheat, batería de sesiones de 2 h/8 h y rendimiento comparativo. La revisión visual del indicador quedó limitada por falta de espacio en C:, que impidió arrancar el helper de UI. No se borran archivos del usuario para resolver esa condición. La firma se aplaza por elección expresa del usuario. Continúan futuras capacidades avanzadas del editor; esto no transforma la alpha en versión comercial 1.0.
 ## Estado y aprobaciones
 
 - 2026-12-05: el usuario pidió revisar los avances de 0.1.1 y autorizó corregir fallos y aplicar mejoras. 0.1.2 conserva el rediseño existente e incorpora recorte multiclips con tiempos cuantizados, recuperación mediante recibos persistentes, inicio dotnet correcto, reproducción por teclado, búsquedas sin resultados atrasados, hash obligatorio de actualizaciones y mantenimiento MSI con carpeta conservada. Instalación/actualización ensayadas con identidad aislada para mantener la instalación del usuario abierta.

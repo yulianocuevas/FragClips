@@ -1,6 +1,14 @@
 # Shared environment, tooling, version, and PS 5.1/7+ compatibility helpers for FragClips scripts.
 
+function Initialize-FragClipsTemp([string]$ProjectRoot) {
+    $buildTemp = Join-Path $ProjectRoot '.tools\temp'
+    New-Item -ItemType Directory -Path $buildTemp -Force | Out-Null
+    $env:TEMP = $buildTemp
+    $env:TMP = $buildTemp
+}
+
 function Initialize-FragClipsEnv([string]$ProjectRoot) {
+    Initialize-FragClipsTemp $ProjectRoot
     $dotnetPath = Join-Path $ProjectRoot '.tools\dotnet\dotnet.exe'
     if (-not (Test-Path -LiteralPath $dotnetPath)) {
         throw 'Falta el SDK local (.tools\dotnet\dotnet.exe). Ejecuta primero .\scripts\Setup.ps1.'

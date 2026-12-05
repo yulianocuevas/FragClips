@@ -4,9 +4,9 @@ Aplicación local para Windows de captura de videojuegos, Instant Replay, biblio
 
 **Entrega final comprometida como alcance:** aplicación con interfaz gráfica funcional y un instalador Windows `.msi` o `.exe`. Las herramientas de consola de esta fase son internas; no son el producto final.
 
-**Estado al 5 de diciembre de 2026 — 0.1.2-alpha:** interfaz WPF con identidad propia, vistas separadas, bandeja, detección/perfiles de juegos, atajo global, biblioteca SQLite, editor y actualizaciones desde GitHub con SHA-256 obligatorio. Correcciones de recorte multiclips, recuperación de publicaciones, inicio con Windows y lectura de metadatos. Los archivos de funcionamiento se gestionan en AppData; el destino recibe clips terminados en una carpeta por juego, como `Call of Duty`. Búfer hasta 10 min; se ofrecen hasta 4K/120 FPS según configuración y la heurística de hardware actual, sin acreditar ese rendimiento con juegos reales. No es una versión comercial ni cumple todavía toda la especificación P0.
+**Estado al 5 de diciembre de 2026 — 0.2.0-alpha:** interfaz WPF con identidad propia, grabación continua junto al replay, recuperación de capturas interrumpidas, audio seleccionable, indicador sobre ventanas, contraste de Windows, bandeja, perfiles, atajos, biblioteca, editor y actualizaciones verificadas con SHA-256. Correcciones de recorte multiclips, recuperación de publicaciones, inicio con Windows y lectura de metadatos. Los archivos de funcionamiento se gestionan en AppData; el destino recibe clips terminados en una carpeta por juego, como `Call of Duty`. Búfer hasta 10 min; se ofrecen hasta 4K/120 FPS según configuración y la heurística de hardware actual, sin acreditar ese rendimiento con juegos reales. No es una versión comercial ni cumple todavía toda la especificación P0.
 
-Descarga el instalador en [GitHub Releases](https://github.com/yulianocuevas/FragClips/releases/latest). Consulta [uso de la alpha](docs/USO_ALPHA.md) y [novedades de 0.1.2](docs/releases/0.1.2-alpha.md). No requiere SDK .NET ni el árbol del proyecto una vez instalado.
+Descarga el instalador en [GitHub Releases](https://github.com/yulianocuevas/FragClips/releases/latest). Consulta [uso de la alpha](docs/USO_ALPHA.md) y [novedades de 0.2.0](docs/releases/0.2.0-alpha.md). No requiere SDK .NET ni el árbol del proyecto una vez instalado.
 
 ## Prerrequisitos del entorno de desarrollo
 
@@ -72,7 +72,7 @@ Consulta [preparación y compilación](docs/BUILD_AND_RELEASE.md) y resultados r
 
 ## Siguiente incremento
 
-Ampliar pruebas de rendimiento con juegos reales y hardware AMD, reconexión/dispositivos de audio, recuperación de segmentos abiertos, grabación manual continua concurrente, overlay y accesibilidad. La bandeja y el actualizador ya están implementados. Quedan efectos avanzados, preview GPU en tiempo real, firma, revisión de redistribución y aceptación P0.
+Ampliar pruebas de rendimiento con juegos reales, hardware AMD y sesiones de horas. 0.2 incorpora grabación manual concurrente, selección/reconexión del mismo endpoint de audio, recuperación de segmentos interrumpidos y fragmentos abiertos, indicador sin inyección y contraste de Windows. Se mantiene como alpha: no certifica anti-cheat, fullscreen exclusivo, rendimiento universal ni sincronía prolongada. La firma se aplaza por elección del usuario. Quedan funciones avanzadas de edición y validación de aceptación P0.
 
 SDK .NET 10.0.404 y FFmpeg LGPL compartido preparados en `.tools/`, fijados en `tooling.lock.json`. No dependen del runtime .NET 6 ni del FFmpeg global. El código y el canal de actualización están en [yulianocuevas/FragClips](https://github.com/yulianocuevas/FragClips).
 
@@ -85,3 +85,7 @@ El usuario autorizó publicar el proyecto y la alpha en GitHub. No se ha elegido
 Incrementa Version, AssemblyVersion y FileVersion en Directory.Build.props, añade notas en docs/releases/<versión>.md y sube a main. GitHub Actions compila C#/C++, ejecuta comprobaciones y render sintético, genera el MSI y publica una nueva release con SHA-256 si esa versión aún no existe. Si una comprobación falla, no publica. No reemplaza instaladores ya publicados. Los cambios sin incremento de versión solo ejecutan CI.
 
 La app comprueba el canal al abrirse si la opción está activada y ofrece descargar e instalar; Windows Installer requiere confirmación. También puede consultarse manualmente en Configuración. Las releases alpha se mantienen como Latest para conservar la compatibilidad con el actualizador existente.
+
+La grabación continua funciona con el búfer activo y comienza en el siguiente fotograma clave (hasta aproximadamente 2 s de espera). Alt+F9 inicial, personalizable e independiente del atajo de clips. Conserva segmentos aunque roten fuera del replay, con límite de trabajo de 32 GiB y reserva para finalizar el MP4. Se puede ubicar el trabajo privado en otra unidad mediante Ajustes. La recuperación no borra fuentes; los fragmentos abiertos se guardan con nombre Fragmento_sin_audio. El indicador es una ventana aparte para juegos en ventana/sin bordes; pantalla completa exclusiva puede ocultarlo.
+
+Las [fuentes y avisos del motor](https://github.com/yulianocuevas/FragClips/releases/tag/third-party-20261204) se distribuyen por separado. El instalador conserva sus textos y el acceso desde Ajustes.

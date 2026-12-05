@@ -17,9 +17,9 @@
           <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <DockPanel Margin="0,0,0,6">
-          <Border DockPanel.Dock="Right" Background="{StaticResource PillSurface}" BorderBrush="{StaticResource LineSubtle}" BorderThickness="1"
+          <Border DockPanel.Dock="Right" Background="{DynamicResource PillSurface}" BorderBrush="{DynamicResource LineSubtle}" BorderThickness="1"
                   CornerRadius="6" Padding="8,2.5" VerticalAlignment="Center" MaxWidth="520">
-            <TextBlock Text="{Binding ActiveProfileSummary}" FontSize="11" Foreground="{StaticResource Muted}"
+            <TextBlock Text="{Binding ActiveProfileSummary}" FontSize="11" Foreground="{DynamicResource Muted}"
                        TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
           </Border>
           <TextBlock Text="FUENTE DE CAPTURA" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0"/>
@@ -44,12 +44,12 @@
                   AutomationProperties.AutomationId="StartReplay" AutomationProperties.Name="Iniciar Instant Replay"
                   Style="{StaticResource PrimaryButton}">
             <StackPanel Orientation="Horizontal">
-              <Ellipse Width="7" Height="7" Fill="{StaticResource RecDot}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-              <TextBlock Text="Iniciar búfer" Foreground="White" FontWeight="SemiBold"/>
+              <Ellipse Width="7" Height="7" Fill="{DynamicResource RecDot}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+              <TextBlock Text="Iniciar búfer" Foreground="{DynamicResource PrimaryText}" FontWeight="SemiBold"/>
             </StackPanel>
           </Button>
           <Button Grid.Column="3" Command="{Binding StopCommand}" Margin="0" Style="{StaticResource DangerButton}"
-                  AutomationProperties.AutomationId="StopReplay">
+                  AutomationProperties.AutomationId="StopReplay" AutomationProperties.Name="Detener captura y finalizar grabación">
             <StackPanel Orientation="Horizontal">
               <TextBlock Text="&#xE71A;" Style="{StaticResource Icon}" FontSize="11" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,6,0"/>
               <TextBlock Text="Detener" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"/>
@@ -76,15 +76,15 @@
       <Border Style="{StaticResource Panel}">
         <StackPanel>
           <DockPanel Margin="0,0,0,8">
-            <Border DockPanel.Dock="Right" Background="{StaticResource SelectionSurface}" BorderBrush="#3D2B63" BorderThickness="1" CornerRadius="5" Padding="7,2">
-              <TextBlock Text="INSTANT REPLAY" Foreground="{StaticResource Accent}" FontSize="10" FontWeight="SemiBold" TextWrapping="NoWrap"/>
+            <Border DockPanel.Dock="Right" Background="{DynamicResource SelectionSurface}" BorderBrush="#3D2B63" BorderThickness="1" CornerRadius="5" Padding="7,2">
+              <TextBlock Text="INSTANT REPLAY" Foreground="{DynamicResource Accent}" FontSize="10" FontWeight="SemiBold" TextWrapping="NoWrap"/>
             </Border>
             <TextBlock Text="{Binding Status}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"
                        AutomationProperties.AutomationId="SessionStatus"
                        automation:AutomationProperties.LiveSetting="Polite"/>
           </DockPanel>
-          <TextBlock Text="{Binding DetectionStatus}" Foreground="{StaticResource Accent}" FontSize="11.5" Margin="0,0,0,4"/>
-          <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,0,0,12"/>
+          <TextBlock Text="{Binding DetectionStatus}" Foreground="{DynamicResource Accent}" FontSize="11.5" Margin="0,0,0,4"/>
+          <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Muted}" FontSize="11.5" Margin="0,0,0,12"/>
 
           <!-- 3 Inset Telemetry Tiles -->
           <Grid>
@@ -115,7 +115,7 @@
             </Border>
           </Grid>
 
-          <TextBlock Text="{Binding CaptureHealth}" Foreground="{StaticResource Placeholder}" FontSize="11" Margin="0,8,0,0"
+          <TextBlock Text="{Binding CaptureHealth}" Foreground="{DynamicResource Placeholder}" FontSize="11" Margin="0,8,0,0"
                      AutomationProperties.AutomationId="CaptureHealth"/>
 
           <Grid Margin="0,12,0,0">
@@ -126,13 +126,19 @@
             <ComboBox ItemsSource="{Binding IntervalChoices}" SelectedValuePath="Seconds" SelectedValue="{Binding ClipSeconds}"
                       Margin="0,0,8,0" AutomationProperties.Name="Duración del clip"/>
             <Button Grid.Column="1" Command="{Binding SaveCommand}" Margin="0"
-                    AutomationProperties.AutomationId="SaveReplay" Style="{StaticResource PrimaryButton}">
+                    AutomationProperties.AutomationId="SaveReplay" AutomationProperties.Name="Guardar los últimos segundos como clip" Style="{StaticResource PrimaryButton}">
               <StackPanel Orientation="Horizontal">
                 <TextBlock Text="&#xE74E;" Style="{StaticResource Icon}" FontSize="13" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,7,0"/>
                 <TextBlock Text="Guardar clip" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" FontWeight="SemiBold"/>
               </StackPanel>
             </Button>
           </Grid>
+          <Border Height="1" Background="{DynamicResource Line}" Margin="0,12,0,10"/>
+          <TextBlock Text="{Binding RecordingStatus}" Foreground="{DynamicResource Muted}" FontSize="11"
+                     AutomationProperties.LiveSetting="Polite"/>
+          <Button Content="{Binding RecordingButtonLabel}" Command="{Binding ToggleRecordingCommand}" Margin="0,8,0,0"
+                  AutomationProperties.AutomationId="ToggleRecording" AutomationProperties.Name="Iniciar o finalizar grabación continua"/>
+          <TextBlock Text="{Binding RecordingShortcutLabel}" Foreground="{DynamicResource Accent}" FontSize="11" Margin="0,5,0,0"/>
         </StackPanel>
       </Border>
 
@@ -146,11 +152,11 @@
             <RowDefinition Height="Auto"/>
           </Grid.RowDefinitions>
           <DockPanel Margin="0,0,0,10">
-            <TextBlock x:Name="TimeReadout" DockPanel.Dock="Right" Text="00:00 / 00:00" FontSize="11.5" Foreground="{StaticResource Muted}"
+            <TextBlock x:Name="TimeReadout" DockPanel.Dock="Right" Text="00:00 / 00:00" FontSize="11.5" Foreground="{DynamicResource Muted}"
                        Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" TextWrapping="NoWrap"/>
             <TextBlock Text="Monitor de clips" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
           </DockPanel>
-          <Border Grid.Row="1" Background="{StaticResource MediaSurface}" BorderBrush="{StaticResource LineSubtle}" BorderThickness="1"
+          <Border Grid.Row="1" Background="{DynamicResource MediaSurface}" BorderBrush="{DynamicResource LineSubtle}" BorderThickness="1"
                   CornerRadius="8" ClipToBounds="True">
             <Grid>
               <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
@@ -167,11 +173,11 @@
                        Width="52" Height="52" Opacity="0.82" RenderOptions.BitmapScalingMode="HighQuality"/>
                 <TextBlock Text="Sin clip seleccionado" FontSize="14.5" FontWeight="SemiBold" TextAlignment="Center" Margin="0,12,0,4"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,2,0,0">
-                  <TextBlock Text="Inicia el búfer y pulsa " Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center"/>
+                  <TextBlock Text="Inicia el búfer y pulsa " Foreground="{DynamicResource Muted}" FontSize="12" VerticalAlignment="Center"/>
                   <Border Style="{StaticResource Keycap}" Padding="6,2" Margin="2,0">
-                    <TextBlock Text="{Binding ShortcutLabel}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
+                    <TextBlock Text="{Binding ShortcutLabel}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
                   </Border>
-                  <TextBlock Text=" para guardar tu jugada." Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center"/>
+                  <TextBlock Text=" para guardar tu jugada." Foreground="{DynamicResource Muted}" FontSize="12" VerticalAlignment="Center"/>
                 </StackPanel>
               </StackPanel>
               <MediaElement x:Name="Player" LoadedBehavior="Manual" UnloadedBehavior="Stop" Stretch="Uniform"
@@ -181,7 +187,7 @@
           <Slider x:Name="SeekSlider" Grid.Row="2" Minimum="0" Maximum="1" Value="0" Margin="0,10,0,6"
                   IsEnabled="{Binding HasClip}" PreviewMouseDown="SeekStart" PreviewMouseUp="SeekEnd" ValueChanged="SeekChanged"
                   AutomationProperties.Name="Posición de reproducción"/>
-          <Border Grid.Row="3" BorderBrush="{StaticResource LineSubtle}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
+          <Border Grid.Row="3" BorderBrush="{DynamicResource LineSubtle}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
             <DockPanel>
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button x:Name="MuteButton" Content="&#xE767;" Click="ToggleMute" Style="{StaticResource QuietButton}"
@@ -236,12 +242,12 @@
                 <DataTemplate>
                   <StackPanel Margin="4,3">
                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12.5" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Muted}" FontSize="11"/>
+                    <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Muted}" FontSize="11"/>
                   </StackPanel>
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
-            <TextBlock Text="Los clips guardados aparecerán aquí." Foreground="{StaticResource Placeholder}"
+            <TextBlock Text="Los clips guardados aparecerán aquí." Foreground="{DynamicResource Placeholder}"
                        FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center">
               <TextBlock.Style>
                 <Style TargetType="TextBlock">

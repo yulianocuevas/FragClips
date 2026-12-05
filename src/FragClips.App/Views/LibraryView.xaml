@@ -26,7 +26,7 @@
                        Tag="Buscar clips por nombre…" Padding="30,7,10,7" Margin="0"
                        AutomationProperties.Name="Buscar clips por nombre"
                        KeyDown="SearchKeyDown" ToolTip="Filtra clips por nombre en vivo (Ctrl+F)"/>
-              <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="12.5" Foreground="{StaticResource Placeholder}"
+              <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="12.5" Foreground="{DynamicResource Placeholder}"
                          HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0" IsHitTestVisible="False"/>
             </Grid>
             <Button Grid.Column="1" Content="✕" Click="ClearSearch" Style="{StaticResource QuietButton}"
@@ -39,14 +39,14 @@
                       Margin="0,0,8,0" AutomationProperties.Name="Ordenar biblioteca"/>
             <Button Grid.Column="4" Click="ImportClips" Style="{StaticResource PrimaryButton}" Margin="0" Padding="12,7">
               <StackPanel Orientation="Horizontal">
-                <TextBlock Text="&#xE8B5;" Style="{StaticResource Icon}" FontSize="12.5" Foreground="White" Margin="0,0,6,0"/>
-                <TextBlock Text="Importar…" Foreground="White" FontWeight="SemiBold"/>
+                <TextBlock Text="&#xE8B5;" Style="{StaticResource Icon}" FontSize="12.5" Foreground="{DynamicResource PrimaryText}" Margin="0,0,6,0"/>
+                <TextBlock Text="Importar…" Foreground="{DynamicResource PrimaryText}" FontWeight="SemiBold"/>
               </StackPanel>
             </Button>
           </Grid>
           <ProgressBar IsIndeterminate="True" Margin="0,0,0,6"
                        Visibility="{Binding LibraryLoading,Converter={StaticResource VisibleWhenTrue}}"/>
-          <TextBlock Text="{Binding LibraryStatus}" Foreground="{StaticResource Placeholder}" FontSize="11.5" Margin="0,0,0,8"
+          <TextBlock Text="{Binding LibraryStatus}" Foreground="{DynamicResource Placeholder}" FontSize="11.5" Margin="0,0,0,8"
                      AutomationProperties.AutomationId="LibraryStatus"
                      automation:AutomationProperties.LiveSetting="Polite"/>
         </StackPanel>
@@ -67,26 +67,26 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*"/>
                   </Grid.ColumnDefinitions>
-                  <Border Height="76" Background="{StaticResource MediaSurface}" BorderBrush="{StaticResource LineSubtle}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+                  <Border Height="76" Background="{DynamicResource MediaSurface}" BorderBrush="{DynamicResource LineSubtle}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
                     <Grid>
                       <Image Source="{Binding Thumbnail,Converter={StaticResource ThumbnailConverter}}"
                              Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
-                      <Border VerticalAlignment="Bottom" HorizontalAlignment="Right" Background="{StaticResource MediaOverlay}"
+                      <Border VerticalAlignment="Bottom" HorizontalAlignment="Right" Background="{DynamicResource MediaOverlay}"
                               CornerRadius="4,0,0,0" Padding="6,2">
                         <TextBlock Text="{Binding Duration,StringFormat={}{0:0.#} s}" FontSize="10.5" FontWeight="SemiBold"
                                    Typography.NumeralAlignment="Tabular" TextWrapping="NoWrap"/>
                       </Border>
-                      <Border VerticalAlignment="Top" HorizontalAlignment="Left" Background="{StaticResource MediaOverlay}"
+                      <Border VerticalAlignment="Top" HorizontalAlignment="Left" Background="{DynamicResource MediaOverlay}"
                               CornerRadius="0,0,5,0" Padding="5,2">
-                        <TextBlock Text="{Binding FavoriteLabel}" Foreground="{StaticResource Warning}" FontSize="10.5" TextWrapping="NoWrap"/>
+                        <TextBlock Text="{Binding FavoriteLabel}" Foreground="{DynamicResource Warning}" FontSize="10.5" TextWrapping="NoWrap"/>
                       </Border>
                     </Grid>
                   </Border>
                   <StackPanel Grid.Column="2" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" TextWrapping="NoWrap"
                                TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
-                    <TextBlock Text="{Binding Summary}" Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,4,0,0"/>
-                    <TextBlock Text="{Binding Path}" Foreground="{StaticResource Placeholder}" FontSize="10.5"
+                    <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource Muted}" FontSize="11.5" Margin="0,4,0,0"/>
+                    <TextBlock Text="{Binding Path}" Foreground="{DynamicResource Placeholder}" FontSize="10.5"
                                Margin="0,3,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
                   </StackPanel>
                 </Grid>
@@ -105,9 +105,9 @@
                 </Style.Triggers>
               </Style>
             </StackPanel.Style>
-            <TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}" FontSize="28" Foreground="{StaticResource Placeholder}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+            <TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}" FontSize="28" Foreground="{DynamicResource Placeholder}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
             <TextBlock Text="Sin clips en la biblioteca" FontSize="14.5" FontWeight="SemiBold" TextAlignment="Center"/>
-            <TextBlock Text="Guarda un momento en juego o importa archivos MP4 locales." Foreground="{StaticResource Muted}" FontSize="12" TextAlignment="Center" Margin="0,4,0,0"/>
+            <TextBlock Text="Guarda un momento en juego o importa archivos MP4 locales." Foreground="{DynamicResource Muted}" FontSize="12" TextAlignment="Center" Margin="0,4,0,0"/>
           </StackPanel>
         </Grid>
       </DockPanel>
@@ -117,7 +117,7 @@
     <Border Grid.Column="2" Style="{StaticResource Panel}">
       <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="0,0,6,0">
-          <Border CornerRadius="7" Background="{StaticResource MediaSurface}" BorderBrush="{StaticResource LineSubtle}" BorderThickness="1"
+          <Border CornerRadius="7" Background="{DynamicResource MediaSurface}" BorderBrush="{DynamicResource LineSubtle}" BorderThickness="1"
                   ClipToBounds="True" Margin="0,0,0,12"
                   Visibility="{Binding SelectedLibraryClip,Converter={StaticResource VisibleWhenNotNull}}">
             <Image Source="{Binding SelectedLibraryClip.Thumbnail,Converter={StaticResource ThumbnailConverter}}"
@@ -125,11 +125,11 @@
           </Border>
           <TextBlock Text="Inspector" Style="{StaticResource SectionTitle}"/>
           <TextBlock Text="Selecciona un clip para renombrar, reproducir o enviarlo al editor."
-                     Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,8,0,0"
+                     Foreground="{DynamicResource Muted}" FontSize="11.5" Margin="0,8,0,0"
                      Visibility="{Binding SelectedLibraryClip,Converter={StaticResource VisibleWhenNull}}"/>
 
           <StackPanel Visibility="{Binding SelectedLibraryClip,Converter={StaticResource VisibleWhenNotNull}}">
-            <TextBlock Text="{Binding SelectedLibraryClip.Path}" Foreground="{StaticResource Placeholder}" FontSize="10.5" Margin="0,6,0,12"/>
+            <TextBlock Text="{Binding SelectedLibraryClip.Path}" Foreground="{DynamicResource Placeholder}" FontSize="10.5" Margin="0,6,0,12"/>
             <TextBlock Text="NOMBRE" Style="{StaticResource Label}"/>
             <Grid Margin="0,0,0,10">
               <Grid.ColumnDefinitions>
@@ -178,12 +178,12 @@
 
             <Button Click="AddToProject" IsEnabled="{Binding HasPlayableLibraryClip}" Style="{StaticResource PrimaryButton}" Margin="0,2,0,0">
               <StackPanel Orientation="Horizontal">
-                <TextBlock Text="&#xE70F;" Style="{StaticResource Icon}" FontSize="12.5" Foreground="White" Margin="0,0,7,0"/>
-                <TextBlock Text="Añadir al editor" Foreground="White" FontWeight="SemiBold"/>
+                <TextBlock Text="&#xE70F;" Style="{StaticResource Icon}" FontSize="12.5" Foreground="{DynamicResource PrimaryText}" Margin="0,0,7,0"/>
+                <TextBlock Text="Añadir al editor" Foreground="{DynamicResource PrimaryText}" FontWeight="SemiBold"/>
               </StackPanel>
             </Button>
 
-            <Border Height="1" Background="{StaticResource LineSubtle}" Margin="0,12"/>
+            <Border Height="1" Background="{DynamicResource LineSubtle}" Margin="0,12"/>
             <Button Click="ForgetClip" IsEnabled="{Binding HasSelectedLibraryClip}" Style="{StaticResource DangerButton}" Margin="0">
               <StackPanel Orientation="Horizontal">
                 <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="12.5" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,6,0"/>

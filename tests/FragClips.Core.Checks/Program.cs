@@ -156,6 +156,15 @@ var sampleReleaseJson = """
 }
 """;
 var parsedRelease = GitHubReleaseParser.ParseLatestReleaseJson(sampleReleaseJson);
+var checksumRelease = System.Text.Json.JsonSerializer.Serialize(new {
+    tag_name = "v0.2.0", html_url = "https://github.com/example/test/releases/tag/v0.2.0", assets = new[] {
+        new { name = "sources.zip.sha256", browser_download_url = "https://github.com/example/test/releases/download/v0.2.0/sources.zip.sha256" },
+        new { name = "FragClips.msi", browser_download_url = "https://github.com/example/test/releases/download/v0.2.0/FragClips.msi" },
+        new { name = "FragClips.msi.sha256", browser_download_url = "https://github.com/example/test/releases/download/v0.2.0/FragClips.msi.sha256" }
+    }
+});
+Check(GitHubReleaseParser.ParseLatestReleaseJson(checksumRelease)?.Sha256AssetUrl?.EndsWith("/FragClips.msi.sha256", StringComparison.Ordinal) == true,
+    "El actualizador distingue el checksum del MSI del archivo de fuentes");
 Check(parsedRelease is not null
     && parsedRelease.Version.ToString() == "0.2.0"
     && parsedRelease.InstallerFileName == "FragClips-0.2.0.msi"
