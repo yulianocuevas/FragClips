@@ -1,0 +1,262 @@
+<UserControl x:Class="FragClips.App.Views.CaptureView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:automation="clr-namespace:System.Windows.Automation;assembly=PresentationCore">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="12"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+
+    <!-- Compact Broadcast Source & Action Deck -->
+    <Border Style="{StaticResource Panel}" Padding="14,12">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,6">
+          <Border DockPanel.Dock="Right" Background="{StaticResource PillSurface}" BorderBrush="{StaticResource LineSubtle}" BorderThickness="1"
+                  CornerRadius="6" Padding="8,2.5" VerticalAlignment="Center" MaxWidth="520">
+            <TextBlock Text="{Binding ActiveProfileSummary}" FontSize="11" Foreground="{StaticResource Muted}"
+                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+          </Border>
+          <TextBlock Text="FUENTE DE CAPTURA" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0"/>
+        </DockPanel>
+        <Grid Grid.Row="1">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}"
+                    IsEnabled="{Binding CanConfigure}" Margin="0,0,8,0"
+                    AutomationProperties.AutomationId="SourcePicker" AutomationProperties.Name="Ventana o juego a capturar"/>
+          <Button Grid.Column="1" Command="{Binding RefreshCommand}" Margin="0,0,10,0" Padding="10,7" ToolTip="Actualizar ventanas visibles">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="12.5" Margin="0,0,6,0"/>
+              <TextBlock Text="Actualizar"/>
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="2" Command="{Binding StartCommand}" Margin="0,0,8,0" Padding="16,7"
+                  AutomationProperties.AutomationId="StartReplay" AutomationProperties.Name="Iniciar Instant Replay"
+                  Style="{StaticResource PrimaryButton}">
+            <StackPanel Orientation="Horizontal">
+              <Ellipse Width="7" Height="7" Fill="{StaticResource RecDot}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+              <TextBlock Text="Iniciar búfer" Foreground="White" FontWeight="SemiBold"/>
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="3" Command="{Binding StopCommand}" Margin="0" Style="{StaticResource DangerButton}"
+                  AutomationProperties.AutomationId="StopReplay">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="&#xE71A;" Style="{StaticResource Icon}" FontSize="11" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,6,0"/>
+              <TextBlock Text="Detener" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"/>
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Grid>
+    </Border>
+
+    <!-- Replay Telemetry + Cinema Player + Session Clips -->
+    <Grid Grid.Row="2">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="308" MinWidth="272"/>
+        <ColumnDefinition Width="12"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="12"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+
+      <!-- Instant Replay Telemetry Card -->
+      <Border Style="{StaticResource Panel}">
+        <StackPanel>
+          <DockPanel Margin="0,0,0,8">
+            <Border DockPanel.Dock="Right" Background="{StaticResource SelectionSurface}" BorderBrush="#3D2B63" BorderThickness="1" CornerRadius="5" Padding="7,2">
+              <TextBlock Text="INSTANT REPLAY" Foreground="{StaticResource Accent}" FontSize="10" FontWeight="SemiBold" TextWrapping="NoWrap"/>
+            </Border>
+            <TextBlock Text="{Binding Status}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"
+                       AutomationProperties.AutomationId="SessionStatus"
+                       automation:AutomationProperties.LiveSetting="Polite"/>
+          </DockPanel>
+          <TextBlock Text="{Binding DetectionStatus}" Foreground="{StaticResource Accent}" FontSize="11.5" Margin="0,0,0,4"/>
+          <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,0,0,12"/>
+
+          <!-- 3 Inset Telemetry Tiles -->
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition/>
+              <ColumnDefinition Width="8"/>
+              <ColumnDefinition/>
+              <ColumnDefinition Width="8"/>
+              <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource InsetTile}">
+              <StackPanel>
+                <TextBlock Text="TIEMPO" Style="{StaticResource Label}" FontSize="9.5" Margin="0,0,0,2" ToolTip="Tiempo de sesión"/>
+                <TextBlock Text="{Binding Elapsed}" Style="{StaticResource TabularCounter}" FontSize="16"/>
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource InsetTile}">
+              <StackPanel>
+                <TextBlock Text="CUADROS" Style="{StaticResource Label}" FontSize="9.5" Margin="0,0,0,2" ToolTip="Cuadros producidos"/>
+                <TextBlock Text="{Binding FrameText}" Style="{StaticResource TabularCounter}" FontSize="16"/>
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="4" Style="{StaticResource InsetTile}">
+              <StackPanel>
+                <TextBlock Text="EN COLA" Style="{StaticResource Label}" FontSize="9.5" Margin="0,0,0,2" ToolTip="Guardados pendientes"/>
+                <TextBlock Text="{Binding Pending}" Style="{StaticResource TabularCounter}" FontSize="16"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <TextBlock Text="{Binding CaptureHealth}" Foreground="{StaticResource Placeholder}" FontSize="11" Margin="0,8,0,0"
+                     AutomationProperties.AutomationId="CaptureHealth"/>
+
+          <Grid Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="96"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <ComboBox ItemsSource="{Binding IntervalChoices}" SelectedValuePath="Seconds" SelectedValue="{Binding ClipSeconds}"
+                      Margin="0,0,8,0" AutomationProperties.Name="Duración del clip"/>
+            <Button Grid.Column="1" Command="{Binding SaveCommand}" Margin="0"
+                    AutomationProperties.AutomationId="SaveReplay" Style="{StaticResource PrimaryButton}">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE74E;" Style="{StaticResource Icon}" FontSize="13" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,7,0"/>
+                <TextBlock Text="Guardar clip" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" FontWeight="SemiBold"/>
+              </StackPanel>
+            </Button>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Cinema Video Player -->
+      <Border Grid.Row="0" Grid.Column="2" Grid.RowSpan="3" Style="{StaticResource Panel}">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <DockPanel Margin="0,0,0,10">
+            <TextBlock x:Name="TimeReadout" DockPanel.Dock="Right" Text="00:00 / 00:00" FontSize="11.5" Foreground="{StaticResource Muted}"
+                       Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" TextWrapping="NoWrap"/>
+            <TextBlock Text="Monitor de clips" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+          </DockPanel>
+          <Border Grid.Row="1" Background="{StaticResource MediaSurface}" BorderBrush="{StaticResource LineSubtle}" BorderThickness="1"
+                  CornerRadius="8" ClipToBounds="True">
+            <Grid>
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                <StackPanel.Style>
+                  <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding HasClip}" Value="True">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </StackPanel.Style>
+                <Image Source="pack://application:,,,/FragClips.App;component/Assets/app-symbol-256.png"
+                       Width="52" Height="52" Opacity="0.82" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock Text="Sin clip seleccionado" FontSize="14.5" FontWeight="SemiBold" TextAlignment="Center" Margin="0,12,0,4"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,2,0,0">
+                  <TextBlock Text="Inicia el búfer y pulsa " Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center"/>
+                  <Border Style="{StaticResource Keycap}" Padding="6,2" Margin="2,0">
+                    <TextBlock Text="{Binding ShortcutLabel}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
+                  </Border>
+                  <TextBlock Text=" para guardar tu jugada." Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+              </StackPanel>
+              <MediaElement x:Name="Player" LoadedBehavior="Manual" UnloadedBehavior="Stop" Stretch="Uniform"
+                            MediaOpened="PlayerMediaOpened" MediaEnded="PlayerMediaEnded" MediaFailed="PlaybackFailed"/>
+            </Grid>
+          </Border>
+          <Slider x:Name="SeekSlider" Grid.Row="2" Minimum="0" Maximum="1" Value="0" Margin="0,10,0,6"
+                  IsEnabled="{Binding HasClip}" PreviewMouseDown="SeekStart" PreviewMouseUp="SeekEnd" ValueChanged="SeekChanged"
+                  AutomationProperties.Name="Posición de reproducción"/>
+          <Border Grid.Row="3" BorderBrush="{StaticResource LineSubtle}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="MuteButton" Content="&#xE767;" Click="ToggleMute" Style="{StaticResource QuietButton}"
+                        FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13.5" Padding="7,5" MinHeight="30" Margin="0,0,4,0"
+                        AutomationProperties.Name="Silenciar reproductor"/>
+                <Slider x:Name="VolumeSlider" Width="88" Minimum="0" Maximum="1" Value="0.85" ValueChanged="VolumeChanged"
+                        AutomationProperties.Name="Volumen del reproductor"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal">
+                <Button Click="PlayClip" IsEnabled="{Binding HasClip}" MinHeight="30" Padding="10,5" Margin="0,0,6,0">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE768;" Style="{StaticResource Icon}" FontSize="11.5" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,6,0"/>
+                    <TextBlock Text="Reproducir" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"/>
+                  </StackPanel>
+                </Button>
+                <Button Click="PauseClip" IsEnabled="{Binding HasClip}" MinHeight="30" Padding="10,5" Margin="0,0,6,0">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE769;" Style="{StaticResource Icon}" FontSize="11.5" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,6,0"/>
+                    <TextBlock Text="Pausar" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"/>
+                  </StackPanel>
+                </Button>
+                <Button Command="{Binding OpenClipCommand}" MinHeight="30" Padding="10,5" Margin="0">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE8A7;" Style="{StaticResource Icon}" FontSize="11.5" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,6,0"/>
+                    <TextBlock Text="Abrir externamente" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"/>
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+        </Grid>
+      </Border>
+
+      <!-- Session Clips List -->
+      <Border Grid.Row="2" Style="{StaticResource Panel}">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <Button DockPanel.Dock="Right" Command="{Binding FolderCommand}" Padding="9,4" Margin="0" MinHeight="28" ToolTip="Abrir carpeta de clips">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,5,0"/>
+                <TextBlock Text="Carpeta" FontSize="11.5"/>
+              </StackPanel>
+            </Button>
+            <TextBlock Text="Clips de esta sesión" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+          </DockPanel>
+          <Grid>
+            <ListBox x:Name="ClipList" ItemsSource="{Binding Clips}" SelectedItem="{Binding SelectedClip}"
+                     SelectionChanged="ClipSelected"
+                     VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling"
+                     AutomationProperties.AutomationId="SavedClips">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Margin="4,3">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12.5" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Muted}" FontSize="11"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Text="Los clips guardados aparecerán aquí." Foreground="{StaticResource Placeholder}"
+                       FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                  <Setter Property="Visibility" Value="Collapsed"/>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Clips.Count}" Value="0">
+                      <Setter Property="Visibility" Value="Visible"/>
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+          </Grid>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

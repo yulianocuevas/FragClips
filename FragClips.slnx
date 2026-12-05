@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FragClips.Infrastructure/FragClips.Infrastructure.csproj" />
+    <Project Path="src/FragClips.App/FragClips.App.csproj" />
+    <Project Path="src/FragClips.Core/FragClips.Core.csproj" />
+    <Project Path="src/FragClips.EngineHost/FragClips.EngineHost.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FragClips.App.Checks/FragClips.App.Checks.csproj" />
+    <Project Path="tests/FragClips.Core.Checks/FragClips.Core.Checks.csproj" />
+    <Project Path="tests/FragClips.Capture.Checks/FragClips.Capture.Checks.csproj" />
+  </Folder>
+</Solution>

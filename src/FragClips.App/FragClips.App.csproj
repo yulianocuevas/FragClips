@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationIcon>Assets\FragClips.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\app-symbol-256.png" />
+    <Resource Include="Assets\brand-card.jpg" />
+    <Resource Include="Assets\FragClips.ico" />
+    <InternalsVisibleTo Include="FragClips.App.Checks" />
+    <ProjectReference Include="..\FragClips.Infrastructure\FragClips.Infrastructure.csproj" />
+    <ProjectReference Include="..\FragClips.EngineHost\FragClips.EngineHost.csproj" />
+  </ItemGroup>
+</Project>

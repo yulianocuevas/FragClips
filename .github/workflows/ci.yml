@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fragclips-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-check:
+    runs-on: windows-latest
+    env:
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify local tools (SDK + FFmpeg)
+        shell: pwsh
+        run: .\scripts\Setup.ps1
+
+      - name: Build Release (C# + C++ native) and run headless checks
+        shell: pwsh
+        run: .\scripts\Test-CI.ps1 -Configuration Release
+
+      - name: Build self-contained MSI package
+        shell: pwsh
+        run: .\scripts\Build-Package.ps1 -Clean
+
+      - name: Keep verified installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: fragclips-installer
+          path: |
+            artifacts/installers/*.msi
+            artifacts/installers/*.msi.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: build-and-check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: fragclips-installer
+          path: artifacts/installers
+      - name: Publish a new version after all checks pass
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_REPO: ${{ github.repository }}
+          RELEASE_COMMIT: ${{ github.sha }}
+        run: |
+          . ./scripts/Common.ps1
+          $version = (Get-FragClipsVersion $PWD.Path).FullVersion
+          $tag = 'v' + $version
+          $releases = gh api "repos/$env:RELEASE_REPO/releases?per_page=100" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw 'No se pudo comprobar el historial de releases.' }
+          if ($releases | Where-Object { $_.tag_name -eq $tag }) {
+            Write-Host "$tag ya existe; no se reemplaza una versión publicada. Incrementa Version, AssemblyVersion y FileVersion para la siguiente entrega."
+            exit 0
+          }
+          $notes = "docs/releases/$version.md"
+          $publishOptions = @{ Repo=$env:RELEASE_REPO; Target=$env:RELEASE_COMMIT; SkipBuild=$true }
+          if (Test-Path -LiteralPath $notes) { $publishOptions.NotesFile=$notes }
+          ./scripts/Publish-GitHubRelease.ps1 @publishOptions

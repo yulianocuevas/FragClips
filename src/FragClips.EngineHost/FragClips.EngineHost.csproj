@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FragClips.Core\FragClips.Core.csproj" />
+    <InternalsVisibleTo Include="FragClips.Capture.Checks" />
+    <InternalsVisibleTo Include="FragClips.App" />
+    <InternalsVisibleTo Include="FragClips.App.Checks" />
+  </ItemGroup>
+</Project>

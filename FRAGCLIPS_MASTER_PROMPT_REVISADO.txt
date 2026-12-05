@@ -1,0 +1,422 @@
+# FRAGCLIPS — ESPECIFICACIÓN MAESTRA Y DIRECTRICES DE DESARROLLO
+Versión del documento: 2.0 — Propuesta para revisión
+Actualización autorizada 2026-12-04: el usuario ordenó comenzar, descargar/colocar lo necesario y abarcar las GPU del mercado. NVIDIA, AMD e Intel forman parte de P0; fallback CPU explícito cuando sea viable. Las pausas de aprobación inicial de este documento ya fueron satisfechas para fase 1. No se promete soporte físico de encoder ni de todos los codecs en toda GPU.
+Idioma de trabajo y documentación: español; identificadores de código: inglés.
+
+## 0. PROPÓSITO Y MODO DE TRABAJO
+
+Actúa con criterio de arquitectura de software, ingeniería multimedia, desarrollo Windows, diseño de producto, seguridad y QA. No es necesario crear agentes separados para asumir estas perspectivas.
+
+Diseña y desarrolla FragClips: una aplicación local de escritorio para Windows que capture videojuegos, conserve momentos de forma retroactiva y permita organizar, editar y exportar clips.
+
+Este documento expresa requisitos del producto y del proceso. No demuestra compatibilidad ni constituye una implementación. Distingue siempre entre requisito, propuesta, decisión aprobada, capacidad implementada y resultado verificado.
+
+La primera tarea es exclusivamente investigación y planificación. No crear la solución de la aplicación, instalar dependencias, modificar configuraciones del sistema ni implementar funciones hasta recibir aprobación de la propuesta técnica. Sí se autoriza inspeccionar el entorno y crear o actualizar los documentos de planificación después de revisar su contenido existente.
+
+No interpretar ejemplos de tecnologías como decisiones ya aprobadas. No asumir acceso a certificados, servicios de pago, equipos adicionales ni licencias comerciales.
+
+## 1. VISIÓN Y PRINCIPIOS
+
+Nombre: FragClips.
+Plataforma objetivo: Windows x64. Determinar versiones mínimas, ediciones y builds admitidos mediante evidencia técnica y una política explícita de soporte. Evaluar por separado la viabilidad técnica y el ciclo de soporte de seguridad del sistema operativo.
+Usuario de referencia: jugador con una NVIDIA RTX A5500 Laptop de 16 GB. Verificar el hardware realmente disponible; este equipo no representa toda la matriz de compatibilidad.
+
+Principios:
+- Funcionamiento local, sin cuenta obligatoria y sin conexión permanente.
+- Captura eficiente, estabilidad y preservación de archivos antes que amplitud de funciones.
+- Interfaz sencilla con configuración avanzada progresiva.
+- Identidad visual propia; no copiar marcas, recursos ni interfaces de terceros.
+- Capacidades visibles según hardware y soporte real.
+- Privacidad por defecto y control explícito sobre fuentes de video y audio.
+- Ninguna función simulada se presenta como terminada.
+
+## 2. ALCANCE Y PRIORIDADES
+
+Clasificar los requisitos como P0 — primera versión comercial; P1 — ampliación posterior; P2 — investigación o futuro. Ninguna función P0 puede omitirse silenciosamente. Todo cambio de alcance debe quedar documentado y aprobarse si altera la propuesta acordada.
+
+P0:
+- Captura de una fuente seleccionada: ventana o monitor, según backend compatible.
+- Instant Replay con duraciones rápidas de 30 s, 1 min, 3 min y 5 min, y duración personalizada dentro de límites verificados.
+- Grabación manual y guardado retroactivo concurrentes, compartiendo el pipeline cuando sea viable.
+- Codificación H.264 acelerada mediante NVIDIA NVENC, AMD AMF e Intel Quick Sync/VPL desde P0, según capacidades verificadas; fallback CPU optativo y otros codecs tras validación.
+- Audio de sistema o aplicación según soporte, micrófono opcional y sincronización A/V.
+- Atajos globales, bandeja del sistema y detección básica de juegos con selección manual.
+- Biblioteca SQLite, miniaturas, reproducción, búsqueda, favoritos y gestión de archivos.
+- Editor no destructivo con múltiples clips, al menos una pista de video y dos pistas de audio, recorte, división, ordenamiento, volumen y deshacer/rehacer.
+- Proyectos guardables, exportación real horizontal y vertical con encuadre manual.
+- Diagnósticos locales, recuperación, instalador y documentación de limitaciones.
+
+P1:
+- Duraciones rápidas de 10, 15 y 30 minutos tras validar consumo, espacio y escritura sostenida.
+- HEVC y AV1 donde el equipo y el flujo de reproducción/exportación lo soporten.
+- Perfiles avanzados por juego, etiquetas y colecciones.
+- Varias capas de video, títulos, imágenes, transiciones y fundidos.
+- Pausa/reanudación de grabación, velocidad de segmentos, proxies de edición y exportación avanzada.
+- Ampliación de generaciones/modelos y codecs de los backends multivendor ya incluidos en P0, con pruebas reales por configuración.
+- Actualizador integrado, si no queda incluido en el mecanismo de distribución inicial.
+
+P2:
+- HDR de extremo a extremo, captura simultánea de varias fuentes y escenarios avanzados de GPU.
+- Seguimiento automático de sujetos, reencuadre con IA y detección automática de highlights.
+- Subida directa a plataformas, nube, colaboración y streaming.
+
+Las funciones P1/P2 forman parte de la visión, pero no deben bloquear la primera entrega comercial. Si el propietario requiere alguna en P0, recalcular dependencias, esfuerzo y pruebas antes de comprometerla.
+
+## 3. MODELO DE REQUISITOS Y DECISIONES
+
+Asignar identificadores estables: CAP, REP, REC, AUD, ENC, LIB, EDT, EXP, UX, SEC, REL y NFR.
+Para cada requisito registrar prioridad, descripción, dependencias, criterio de aceptación, evidencia y estado.
+Estados permitidos: propuesto, aprobado, en desarrollo, implementado sin verificar, verificado, bloqueado y descartado.
+Mantener trazabilidad requisito → implementación → prueba → evidencia.
+
+Documentar decisiones importantes mediante ADR: contexto, alternativas, evidencia, decisión, consecuencias y condiciones para revisarla.
+Separar hechos confirmados, inferencias y preguntas abiertas. Si una investigación no puede completarse por falta de red o hardware, explicitarlo y continuar con lo verificable.
+
+## 4. FUENTES Y MOTOR DE CAPTURA
+
+Comparar Windows Graphics Capture, DXGI Desktop Duplication y otras APIs oficiales pertinentes. Evaluar libobs únicamente después de revisar su ajuste técnico y licencia de la versión concreta.
+
+Separar captura, conversión de color, codificación, segmentación, muxing, almacenamiento y exportación.
+La captura debe funcionar sin depender de una ventana de la interfaz abierta.
+No inyectar DLL, código ni hooks dentro de los videojuegos; no leer ni modificar su memoria.
+No garantizar compatibilidad universal con anticheat ni describir un método como certificado sin evidencia.
+
+Validar por backend:
+- Ventana, ventana sin bordes y pantalla completa exclusiva.
+- DirectX 11/12, Vulkan y OpenGL mediante juegos o cargas representativas.
+- Minimización, oclusión, cierre de ventana y cambios de foco.
+- Múltiples monitores, DPI mixto, cambio de resolución y frecuencia.
+- Equipos híbridos con iGPU/dGPU y copias entre adaptadores.
+- Bloqueo de sesión, suspensión, reanudación, escritorio remoto y pérdida de dispositivo.
+- Contenido protegido o fuentes que entreguen negro, sin intentar eludir restricciones.
+
+El fallback de ventana a monitor puede captar información adicional: nunca activarlo silenciosamente. Requerir selección explícita o una preferencia previamente autorizada y mostrar el alcance efectivo de captura.
+
+Definir máquinas de estados para captura, replay y grabación; incluir estados de preparación, activo, recuperación, detenido y error, con transiciones y causas observables.
+Usar colas acotadas, cancelación y una política documentada de presión de carga. Evitar crecimiento ilimitado de memoria o acumulación de frames atrasados.
+
+## 5. RELOJES Y SINCRONIZACIÓN
+
+Elegir un reloj monotónico maestro y documentar la conversión entre timestamps de captura, audio, codificador y contenedor. Usar la hora de calendario solo para metadatos.
+Definir PTS/DTS, base de tiempo, reordenamiento por B-frames, discontinuidades, resampling y corrección gradual de deriva.
+Precisar si la salida es CFR o VFR y cómo se representan frames duplicados o descartados.
+Suspensión, cambio de dispositivo y reinicio del encoder deben producir una discontinuidad controlada o una nueva sesión; nunca ocultar saltos de tiempo.
+
+## 6. INSTANT REPLAY Y ALMACENAMIENTO TEMPORAL
+
+Comparar paquetes codificados en RAM, segmentos en disco y estrategias híbridas. Justificar el enfoque según memoria, desgaste de disco, recuperación y duración.
+
+Definir:
+- Duración solicitada, duración disponible y límite máximo validado.
+- Tamaño de segmentos, intervalo de fotogramas clave y puntos de acceso decodificables.
+- Tratamiento de encabezados, cambios de parámetros del stream y compatibilidad entre segmentos.
+- Presupuesto de RAM/disco y estimación basada en bitrate total, audio y sobrecarga; indicar que con bitrate variable es aproximada.
+- Retención temporal, referencias a segmentos y liberación segura.
+
+Al guardar:
+1. Tomar una instantánea lógica del intervalo hasta el momento de la solicitud.
+2. Retener los segmentos necesarios para que el búfer no los elimine.
+3. Procesar el guardado fuera del camino crítico de captura.
+4. Escribir en un archivo provisional, cerrar y validar el resultado.
+5. Publicar el archivo final e indexarlo con un mecanismo recuperable.
+6. Liberar las referencias y limpiar temporales elegibles.
+
+El archivo y SQLite no comparten una transacción atómica: usar un registro de operaciones y reconciliación para resolver interrupciones entre publicación e indexación.
+Evaluar rename atómico únicamente donde el sistema de archivos y el volumen lo permitan; definir alternativa para destinos distintos.
+
+Si solo hay 20 segundos disponibles y se solicitan 60, guardar los 20 e informarlo.
+Distinguir guardado rápido alineado a keyframes de recorte exacto que puede requerir recodificación. Mostrar la precisión real; no prometer corte exacto mediante remux arbitrario.
+Definir concurrencia máxima de guardados, cola, cancelación y respuesta ante solicitudes repetidas.
+Cambiar códec, resolución o formato puede iniciar una nueva época del búfer; no concatenar streams incompatibles sin tratamiento explícito.
+
+Ante falta de espacio, detener o degradar de manera controlada según la política configurada. No borrar clips guardados para mantener el replay sin autorización específica.
+La limpieza automática debe distinguir temporales, caché y medios del usuario; proteger favoritos y archivos utilizados en proyectos según reglas visibles.
+
+## 7. GRABACIÓN MANUAL Y ATAJOS
+
+Permitir iniciar, finalizar, elegir destino, mostrar duración y estado real. Pausa/reanudación solo si está implementada y probada.
+Definir si la grabación comparte encoder con replay; evitar duplicar sesiones y copias GPU innecesarias.
+Cerrar la interfaz no debe interrumpir una grabación si la configuración establece funcionamiento en bandeja. Salir de la aplicación debe cerrar las operaciones de forma controlada.
+
+Atajos: guardar intervalo, iniciar/detener, micrófono, abrir interfaz y marcador de highlight.
+Usar mecanismos oficiales de Windows. Detectar duplicados internos y fallos de registro; no prometer detectar todas las combinaciones reservadas por otros programas.
+Evitar autorepetición accidental y disparos duplicados. Informar las limitaciones en pantalla completa, permisos o aplicaciones que intercepten teclas.
+Definir si los marcadores son metadatos de sesión o generan clips; no confundirlos con detección automática de eventos.
+
+## 8. GPU, CODIFICACIÓN Y FORMATOS
+
+Verificar NVIDIA Video Codec SDK, FFmpeg y documentación oficial vigente antes de elegir integración directa o mediante biblioteca/proceso.
+Consultar capacidades en ejecución; no inferir soporte únicamente por nombre comercial, VRAM o familia RTX.
+Registrar adaptador, driver, codec, perfil, nivel, bit depth, formatos de color y límites reportados. Confirmar las configuraciones objetivo mediante creación real de sesión y pruebas.
+
+H.264, HEVC y AV1 son candidatos; su disponibilidad de codificación y decodificación puede diferir. La selección automática debe ponderar compatibilidad del destino, reproducción, edición, calidad y rendimiento, y explicar la elección.
+No asumir que la GPU de referencia codifica todos los formatos.
+El fallback por software debe respetar un presupuesto de CPU y avisar de sus consecuencias; no activarlo silenciosamente con una carga que perjudique al juego.
+
+Controles avanzados: resolución, FPS, bitrate o modo de calidad, preset, perfil, GOP, formato de color y profundidad. Evitar combinaciones inválidas y explicar las dependencias entre opciones.
+Objetivo avanzado: 1440p/120 FPS solo en perfiles y equipos validados. El perfil base de lanzamiento se fija después del estudio de viabilidad.
+
+Documentar SDR, matriz de color, rango, transferencia y metadatos. HDR exige validar captura, conversión, preview, edición y exportación; no basta con generar un archivo de 10 bits.
+Seleccionar contenedores según recuperación y compatibilidad. Justificar MP4, MP4 fragmentado, MKV u otras alternativas, incluyendo reproducción y recuperación tras cierre inesperado.
+
+## 9. AUDIO
+
+Evaluar WASAPI loopback y captura por proceso según las APIs y builds efectivamente soportados.
+Distinguir claramente audio del dispositivo completo de audio por aplicación. No presentar el primero como audio exclusivo del juego.
+Definir procesos secundarios, launchers y cambios de proceso en la política de audio por aplicación.
+
+Permitir seleccionar dispositivos, capturar micrófono, ajustar ganancias, silenciar mediante atajo y visualizar niveles.
+Proponer una frecuencia interna y política de conversión; justificar canales, mezcla y codecs.
+Conservar pistas separadas de juego y micrófono cuando estén soportadas por el flujo elegido, y ofrecer mezcla compatible para reproducción/exportación.
+Medir clipping, silencio y fallos de dispositivo sin prometer eliminar saturación ya presente en la fuente.
+La mejora de voz, cancelación de eco y reducción de ruido son capacidades adicionales, no resultados implícitos de WASAPI.
+Documentar silencio insertado, cambio de dispositivo predeterminado, desconexión y recuperación. No sustituir el micrófono elegido por otro sin una política visible.
+Definir si silenciar el micrófono afecta al búfer futuro; advertir que no elimina audio capturado previamente.
+
+## 10. DETECCIÓN DE JUEGOS Y PERFILES
+
+Detectar procesos y ventanas con APIs oficiales y permisos mínimos. No escanear indiscriminadamente el equipo.
+La detección es heurística; siempre permitir seleccionar fuente y añadir/excluir aplicaciones manualmente.
+Resolver launchers, ventanas auxiliares, procesos elevados y varios juegos abiertos.
+Definir prioridad entre perfil global, perfil de juego y ajuste temporal; mostrar la configuración efectiva.
+El inicio automático de replay debe ser optativo y mostrar claramente la fuente activa.
+No recopilar ni transmitir la lista de programas del usuario.
+
+## 11. BIBLIOTECA Y PERSISTENCIA
+
+SQLite guarda metadatos; los medios permanecen en carpetas configurables.
+Campos: ID estable, ubicación, fecha con zona horaria para presentación, duración, juego, streams, resolución, FPS, codec, tamaño, favoritos y estado de integridad.
+Miniaturas y ondas de audio son caché regenerable, con límites y limpieza independiente.
+Importar por referencia o por copia, indicando la opción; no duplicar medios sin necesidad.
+Reconciliar archivos faltantes, movidos, externos y operaciones incompletas. Permitir localizar de nuevo medios de proyectos.
+Usar migraciones versionadas y copias de seguridad antes de migraciones que puedan perder datos; probar interrupciones y recuperación.
+Evitar operaciones de biblioteca costosas en el hilo UI. Definir paginación, indexación y cancelación.
+Eliminar medios requiere una acción explícita; preferir Papelera cuando sea viable y distinguir eliminar archivo de retirar del índice.
+
+## 12. EDITOR NO DESTRUCTIVO
+
+Los originales no se modifican. El proyecto referencia medios y describe decisiones de edición.
+El editor P0 permite construir un video con varios clips, recortar, dividir, reordenar, ajustar volumen y gestionar pistas de audio.
+La reproducción de preview puede usar menor resolución, pero debe representar los mismos tiempos, encuadres y mezcla que la exportación.
+Guardar proyectos en un formato versionado y documentado con IDs, referencias a medios, base de tiempo, timeline, transformaciones y versión de esquema.
+Definir compatibilidad hacia atrás, migraciones, autosave y recuperación independiente del archivo principal.
+Deshacer/rehacer debe abarcar las operaciones de edición soportadas. Conservar una política de historial y memoria.
+Validar límites de tiempo, solapamientos, medios con FPS distintos, audio con otras frecuencias, archivos VFR y recursos ausentes.
+Proyectos posteriores incorporan varias capas de video, títulos, imágenes, transiciones, fundidos y velocidad variable, con límites y pruebas específicos.
+La arquitectura debe permitir cambiar el motor multimedia sin reconstruir los modelos de proyecto y la UI.
+
+## 13. EXPORTACIÓN
+
+Cola de trabajos con progreso, cancelación, errores recuperables y publicación segura del archivo final.
+La exportación no debe monopolizar GPU, encoder o disco hasta impedir la captura activa; definir prioridad y límites de concurrencia.
+La cancelación limpia sus temporales y conserva los originales y proyectos.
+
+Presets candidatos:
+- 16:9: 1920×1080, 2560×1440 y 3840×2160 donde esté validado.
+- 9:16: 1080×1920; 1440×2560 como opción avanzada cuando sea útil y compatible.
+- 1:1, 4:5 y dimensiones personalizadas válidas para el encoder.
+
+Para vertical: encuadre manual, recorte, escalado, reposicionamiento y vista previa. Un recorte centrado no equivale a seguimiento automático del sujeto.
+Presets para YouTube, Shorts, TikTok y Reels deben estar versionados, indicar fecha de verificación y basarse en documentación oficial de cada destino.
+No garantizar aceptación o publicación por una plataforma. En P0 se exportan archivos locales, sin integración de cuentas ni subida directa.
+Validar contenedor, video, audio, duración, dimensiones, FPS y capacidad de decodificar el resultado completo.
+
+## 14. INTERFAZ, ACCESIBILIDAD Y CONFIGURACIÓN
+
+Sistema de diseño propio: tokens de color, tipografía, espaciado, iconos, foco, movimiento y componentes reutilizables.
+Tema oscuro principal; contraste legible, navegación por teclado, nombres accesibles y compatibilidad con tecnologías de asistencia del framework.
+Respetar escalado DPI, varios monitores, preferencia de movimiento reducido y formatos regionales.
+Preparar localización sin cadenas incrustadas y verificar textos largos.
+
+Secciones: Dashboard, Replay, Grabaciones/Biblioteca, Editor, Juegos, Configuración y Diagnósticos. Fusionar secciones si reduce duplicación y mejora navegación.
+Dashboard: fuente efectiva, estado de captura/replay/grabación, intervalo disponible, calidad, audio, espacio y clips recientes.
+Mostrar métricas únicamente si se pueden medir; distinguir FPS de captura de FPS del juego.
+Representar carga, vacío, falta de permisos, incompatibilidad, recuperación y error con acciones útiles.
+No mostrar botones operativos para funciones pendientes; ocultarlas o identificarlas como futuras sin simular resultados.
+
+Configuración por categorías: general, captura, codificación, audio, atajos, almacenamiento, juegos y editor.
+Validar antes de aplicar, permitir restaurar valores y explicar qué cambios reinician la sesión o vacían el búfer.
+Inicio con Windows optativo; una sola instancia o coordinación explícita entre instancias.
+
+## 15. ARQUITECTURA PROPUESTA, PENDIENTE DE INVESTIGACIÓN
+
+Evaluar C# con una versión LTS vigente de .NET y comparar WPF, WinUI 3 y Avalonia según integración multimedia, accesibilidad, mantenimiento, distribución y capacidades reales del equipo.
+Evaluar interop nativo y componentes C/C++ solo donde exista una necesidad demostrable.
+Comparar motor en proceso frente a proceso separado: aislamiento de fallos, IPC, latencia, intercambio de superficies y complejidad de despliegue.
+
+Límites lógicos sugeridos:
+- App: UI, navegación, MVVM y coordinación de presentación.
+- Core: modelos, contratos y reglas del dominio, sin dependencias UI.
+- Capture y GameDetection: fuentes, backends y selección de juegos.
+- Audio y Encoding: dispositivos, sincronización y codecs.
+- ClipEngine: sesiones, búfer, retención y guardado.
+- MediaLibrary: índice, organización y reconciliación.
+- Editor y Export: proyectos, preview y renderizado.
+- Infrastructure y Diagnostics: persistencia, configuración, procesos y métricas.
+
+No crear un proyecto por cada nombre de forma automática. Elegir límites físicos según dependencias y facilidad de pruebas. Evitar dependencias circulares y abstracciones sin uso real.
+Documentar propiedad y liberación de recursos nativos/GPU, contratos de threading, cancelación, backpressure y errores.
+
+## 16. RENDIMIENTO Y CRITERIOS MEDIBLES
+
+Antes de comprometer cifras, definir equipos, builds, drivers, fuentes, escenas, almacenamiento y herramientas de medida. Las cifras siguientes son objetivos propuestos; requieren validación en fase 0 y aprobación del perfil de lanzamiento.
+
+Perfil base candidato: SDR, 1920×1080 a 60 FPS, H.264 por hardware, audio de sistema y micrófono, replay de 5 minutos.
+Objetivos para ese perfil:
+- Sesión continua de 2 horas y prueba de resistencia de 8 horas sin crash, deadlock ni crecimiento sostenido de recursos sin explicación.
+- Desfase A/V absoluto de hasta 50 ms al inicio y al final de una sesión de 2 horas, con método de medición reproducible.
+- Frames descartados atribuibles al pipeline por debajo del 1 % en la carga de referencia estable; medir por separado frames capturados, repetidos, codificados y perdidos.
+- Acuse visual de una orden en hasta 200 ms, percentil 95, con UI operativa. Medir por separado el tiempo total de guardado y exportación.
+- Comparar rendimiento del juego sin captura, con captura y durante guardado/exportación; proponer presupuestos de CPU, GPU, RAM y disco con resultados reales.
+- Biblioteca de referencia de 10 000 entradas: búsqueda y primera página en hasta 1 s, percentil 95, en el equipo de prueba definido, diferenciando caché fría y caliente.
+
+Estos objetivos no autorizan anunciar rendimiento universal. Si resultan inviables, presentar mediciones y alternativas; no modificar el umbral después de probar sin registrar la decisión.
+
+Criterios funcionales obligatorios:
+- Guardar repetidamente clips de distinta duración mientras replay y grabación continúan.
+- Todos los archivos finalizados de la batería de pruebas deben abrirse y decodificarse; registrar cualquier fallo y corregirlo antes de aprobar.
+- Tras una interrupción forzada, los archivos ya finalizados permanecen válidos; los incompletos se recuperan cuando sea posible o se identifican sin presentarlos como terminados.
+- Probar falta de espacio, desconexión de audio, cambio de resolución, suspensión y pérdida de dispositivo sin corrupción de medios previamente confirmados.
+- Medir precisión temporal de guardado según modo de corte y GOP configurado.
+
+No prometer cero pérdida de datos ante cualquier fallo físico ni cero frames perdidos bajo cualquier carga.
+
+## 17. SEGURIDAD, PRIVACIDAD Y DIAGNÓSTICOS
+
+Ejecutar con permisos de usuario estándar salvo necesidad demostrada. No requerir privilegios de administrador para la operación normal.
+No enviar clips, audio, inventario de programas ni telemetría sin autorización explícita. El uso sin conexión debe seguir disponible.
+No transmitir contenido multimedia a servicios de IA por defecto.
+Mantener indicador claro de captura y micrófono; permitir apagar completamente el motor.
+
+Tratar medios importados y proyectos como entradas no confiables: validar rutas, dimensiones, tamaños, referencias externas y consumo de recursos.
+No construir comandos de FFmpeg mediante concatenación de entradas del usuario; usar argumentos estructurados y controlar binarios, ejecución, cancelación y salidas.
+Evitar que un proyecto fuerce accesos de red o lecturas arbitrarias sin intervención del usuario.
+No guardar secretos en texto plano; si en el futuro existen credenciales, usar almacenamiento adecuado de Windows.
+
+Logs estructurados, rotación, límites de tamaño y niveles de detalle. No registrar contenido capturado ni rutas personales completas por defecto.
+El paquete de diagnóstico se genera localmente, permite revisión y requiere acción explícita para compartirlo.
+Mantener inventario de dependencias, versiones fijadas, hashes cuando proceda, SBOM y revisión de vulnerabilidades aplicables.
+
+## 18. LICENCIAS Y DISTRIBUCIÓN
+
+No asumir que una dependencia gratuita es compatible con cualquier distribución comercial.
+Registrar versión exacta, origen, licencia, configuración de compilación, obligaciones de avisos/código fuente y decisión de distribución.
+En FFmpeg, revisar la combinación real de opciones, bibliotecas enlazadas y componentes incluidos. En libobs, SDKs y codecs, verificar condiciones oficiales aplicables.
+Separar licencias de software de posibles obligaciones sobre patentes y distribución de codecs; derivar las conclusiones jurídicas definitivas a revisión especializada antes del lanzamiento.
+No elegir una licencia para el código propietario ni crear un LICENSE vinculante sin decisión del titular.
+
+Comparar MSIX e instalador tradicional por permisos, actualizaciones, dependencias y experiencia de usuario.
+Definir instalación por usuario/equipo, runtimes, arquitectura, rutas, instalación sin conexión y desinstalación.
+Conservar clips y proyectos al desinstalar salvo elección explícita de borrado.
+Probar instalación limpia, reparación y actualización con datos existentes.
+La primera versión debe disponer de un procedimiento seguro de actualización, manual o integrado, documentado y probado.
+Si se implementa actualizador automático: validar autenticidad e integridad, manejar interrupciones, impedir degradaciones indebidas y definir recuperación compatible con las migraciones de datos.
+No incrustar claves privadas de firma. La firma de lanzamiento depende de un certificado y proceso de custodia disponibles; documentar lo pendiente.
+
+## 19. REPOSITORIO Y CALIDAD
+
+Antes de modificar un repositorio, revisar su estado, instrucciones aplicables y cambios existentes. No sobrescribir trabajo ajeno ni ejecutar acciones destructivas.
+Estructura orientativa:
+
+FragClips/
+  AGENTS.md
+  README.md
+  docs/
+    REQUIREMENTS.md
+    ARCHITECTURE.md
+    ROADMAP.md
+    TECHNOLOGY-DECISIONS.md
+    COMPATIBILITY.md
+    TEST-STRATEGY.md
+    RISK-REGISTER.md
+    DESIGN_SYSTEM.md
+    BUILD_AND_RELEASE.md
+    SECURITY.md
+    decisions/
+  src/
+  tests/
+  installer/
+  scripts/
+  THIRD-PARTY-NOTICES
+
+Crear documentos y proyectos cuando correspondan a la fase; evitar archivos vacíos para aparentar progreso.
+Configurar versiones reproducibles, análisis estático y CI con los checks aplicables. La CI sin GPU valida lógica y fixtures, pero no acredita rendimiento ni compatibilidad de hardware.
+No ignorar advertencias nuevas; corregirlas o justificar explícitamente una excepción concreta.
+Pruebas según riesgo: unitarias para reglas y estados; integración para pipeline/persistencia; medios sintéticos para sincronización; hardware real para captura, encoder y compatibilidad.
+Incluir pruebas de límites, guardados concurrentes, recuperación, migraciones, medios inválidos, instalación y exportación completa.
+No afirmar que una prueba se ejecutó si faltó hardware, herramienta o permiso. Registrar comando, entorno, resultado y limitaciones.
+Commits claros y ramas según el flujo acordado. No publicar, fusionar ni subir cambios sin autorización aplicable.
+
+## 20. ROADMAP CON PUERTAS DE SALIDA
+
+Fase 0 — Investigación y propuesta:
+Inventario del entorno, documentación oficial, alternativas, licencias, riesgos, arquitectura, alcance y criterios de aceptación. Sin implementación. Cierra con aprobación de la propuesta.
+
+Fase 1 — Viabilidad técnica aprobada:
+Spike mínimo del recorrido captura → codificación → audio → archivo → reproducción en equipo real. Verificar timestamps, recursos y compatibilidad antes de construir toda la UI.
+Salida: evidencia del perfil base o propuesta revisada de alcance.
+
+Fase 2 — Fundación del producto:
+Solución, contratos, configuración, logging, persistencia base, CI, diseño y shell accesible. Consolidar el spike en código mantenible.
+
+Fase 3 — Captura, audio y replay:
+Pipeline estable, búfer, guardado concurrente, grabación manual, atajos, recuperación y diagnósticos. Pruebas de resistencia y fallos.
+
+Fase 4 — Biblioteca y experiencia diaria:
+Índice, reproducción, miniaturas, importación, detección de juegos, bandeja y almacenamiento seguro.
+
+Fase 5 — Editor y exportación P0:
+Proyecto no destructivo, múltiples clips, mezcla de audio, encuadre y exportación validada. Consistencia entre preview y archivo final.
+
+Fase 6 — Endurecimiento y distribución:
+Matriz real, accesibilidad, rendimiento, instalación/actualización, licencias, documentación y candidato de lanzamiento.
+
+Fase 7 — Ampliaciones P1/P2:
+Priorización por evidencia, demanda y capacidad de prueba, con criterios propios por función.
+
+Cada fase declara objetivos, entregables, dependencias, pruebas, riesgos, evidencia y condición de salida. No asignar fechas ficticias sin conocer recursos y resultados de viabilidad.
+
+## 21. PRIMER ENCARGO: SOLO PLANIFICACIÓN
+
+1. Inspeccionar el repositorio, instrucciones y entorno sin modificar configuraciones.
+2. Identificar .NET, Windows SDK, compiladores, herramientas multimedia, GPU y drivers accesibles. No exponer identificadores sensibles.
+3. Consultar fuentes oficiales sobre APIs de captura, audio, NVENC, frameworks, codecs y distribución. Anotar URL, fecha y versiones relevantes.
+4. Comparar alternativas con criterios de compatibilidad, coste de integración, rendimiento, mantenimiento y licencias.
+5. Definir perfil base, matriz inicial, política de fallback y arquitectura recomendada.
+6. Diseñar flujo de timestamps, audio, segmentación, guardado y recuperación.
+7. Proponer pruebas de hardware y listar lo que no puede comprobarse todavía.
+8. Priorizar riesgos y establecer mitigaciones y pruebas que permitan cerrarlos.
+9. Proponer alcance P0 y roadmap con puertas de salida.
+10. Presentar decisiones pendientes y detenerse antes de implementar.
+
+Entregables:
+- docs/REQUIREMENTS.md: alcance, IDs, prioridades y aceptación.
+- docs/ARCHITECTURE.md: módulos, dependencias, estados y flujos de datos/tiempo.
+- docs/ROADMAP.md: fases, dependencias y condiciones de salida.
+- docs/TECHNOLOGY-DECISIONS.md: alternativas y propuestas con fuentes.
+- docs/COMPATIBILITY.md: equipos, builds, backends y estado de evidencia.
+- docs/TEST-STRATEGY.md: métricas, fixtures, hardware y fallos a inducir.
+- docs/RISK-REGISTER.md: probabilidad, impacto, mitigación y riesgo residual.
+- AGENTS.md: instrucciones operativas breves y reales del repositorio, conservando reglas existentes.
+
+Para compatibilidad usar estados explícitos: no investigado, documentado por proveedor, verificado localmente, parcialmente compatible e incompatible. No equiparar soporte documentado con prueba realizada.
+
+La presentación final debe incluir arquitectura y diagrama de dependencias, comparación de tecnologías, alcance recomendado, riesgos, restricciones de distribución, pruebas pendientes y decisiones concretas que requieren aprobación.
+
+Esperar aprobación explícita antes de comenzar la fase 1. La aprobación de una fase autoriza su trabajo ordinario; no volver a solicitar permiso para cada tarea reversible dentro del alcance aprobado.
+
+## 22. DEFINICIÓN DE TERMINADO Y LANZAMIENTO
+
+Una función está terminada cuando cumple su aceptación, tiene manejo de errores, está integrada, probada en el entorno requerido y documentada con limitaciones reales.
+Compilar, mostrar una pantalla o pasar pruebas con mocks no basta para acreditar captura, codecs ni exportación.
+
+La primera versión comercial requiere:
+- Todos los requisitos P0 verificados en la matriz de lanzamiento.
+- Guardado retroactivo y grabación sin interrumpir indebidamente la captura.
+- Archivos válidos, sincronización medida y recuperación probada.
+- Biblioteca, editor multiclips y exportación operativos.
+- Sin defectos abiertos que provoquen pérdida reproducible de medios confirmados, corrupción, bloqueos del flujo principal o exposición no consentida de contenido.
+- Instalación y actualización verificadas, obligaciones de terceros resueltas y documentación pública coherente con las capacidades reales.
+- Limitaciones conocidas y degradaciones visibles; ninguna promesa basada solo en el nombre de una API o GPU.
+
+Objetivo final: un producto comercial original, mantenible y confiable. La calidad se demuestra con resultados y evidencia, no con amplitud de la lista de funciones.

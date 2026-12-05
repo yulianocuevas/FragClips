@@ -1,0 +1,13 @@
+.tools/
+artifacts/
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+*.mp4
+*.mkv
+*.wav
+*.dmp
+# Informes de la máquina y sesiones locales; conservar fuera del repositorio público.
+/docs/evidence/

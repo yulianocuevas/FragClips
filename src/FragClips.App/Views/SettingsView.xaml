@@ -1,0 +1,494 @@
+<UserControl x:Class="FragClips.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:automation="clr-namespace:System.Windows.Automation;assembly=PresentationCore">
+  <TabControl x:Name="SettingsTabs" Style="{StaticResource SettingsRailTabControl}">
+
+    <!-- 1. VIDEO Y BÚFER -->
+    <TabItem Style="{StaticResource SettingsRailTabItem}">
+      <TabItem.Header>
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Text="&#xE7F4;" Style="{StaticResource Icon}" FontSize="14" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=TabItem}}"/>
+          <TextBlock Text="Video y búfer" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=TabItem}}"/>
+        </StackPanel>
+      </TabItem.Header>
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,4,8" HorizontalAlignment="Stretch" IsEnabled="{Binding CanConfigure}">
+
+          <!-- Quick Quality Presets -->
+          <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,10">
+                <TextBlock DockPanel.Dock="Right" Text="{Binding ActiveProfileSummary}" FontSize="11" Foreground="{StaticResource Accent}"
+                           VerticalAlignment="Center" Margin="14,0,0,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                <TextBlock Text="Perfil rápido de captura" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+              </DockPanel>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition/>
+                  <ColumnDefinition Width="10"/>
+                  <ColumnDefinition/>
+                  <ColumnDefinition Width="10"/>
+                  <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <Button Click="ApplyMaxQuality" Style="{StaticResource PrimaryButton}" Margin="0" Padding="12,10" HorizontalContentAlignment="Left">
+                  <StackPanel>
+                    <TextBlock Text="Máxima calidad" Foreground="White" FontWeight="SemiBold" FontSize="12.5"/>
+                    <TextBlock Text="Nativa · 60 FPS · 50 Mbps · Juego" Foreground="#E9DDFF" FontSize="11" Margin="0,2,0,0"/>
+                  </StackPanel>
+                </Button>
+                <Button Grid.Column="2" Click="ApplyUltraQuality" Margin="0" Padding="12,10" HorizontalContentAlignment="Left">
+                  <StackPanel>
+                    <TextBlock Text="Ultra · 65 Mbps" FontWeight="SemiBold" FontSize="12.5"/>
+                    <TextBlock Text="Nativa · 60 FPS · PC + Discord" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,2,0,0"/>
+                  </StackPanel>
+                </Button>
+                <Button Grid.Column="4" Click="ApplyBalancedQuality" Margin="0" Padding="12,10" HorizontalContentAlignment="Left">
+                  <StackPanel>
+                    <TextBlock Text="Equilibrado" FontWeight="SemiBold" FontSize="12.5"/>
+                    <TextBlock Text="1080p · 60 FPS · 20 Mbps · Ligero" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,2,0,0"/>
+                  </StackPanel>
+                </Button>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <!-- Video & Encoder Structured Rows -->
+          <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock Text="Codificación y video" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+
+              <!-- Row: Encoder -->
+              <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="244"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                  <TextBlock Text="Codificador de video" Style="{StaticResource SettingTitle}"/>
+                  <TextBlock Text="VBR High Profile en GPU (NVENC, AMF o Quick Sync)." Style="{StaticResource SettingDesc}"/>
+                </StackPanel>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Encoders}" SelectedItem="{Binding SelectedEncoder}" Margin="0"
+                          VerticalAlignment="Center" AutomationProperties.Name="Codificador de video"/>
+              </Grid>
+              <Border Height="1" Background="{StaticResource LineSubtle}" Margin="0,8"/>
+
+              <!-- Row: Resolution -->
+              <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="244"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                  <TextBlock Text="Resolución de salida" Style="{StaticResource SettingTitle}"/>
+                  <TextBlock Text="Nativa evita reescalado; admite hasta 4K (3840×2160)." Style="{StaticResource SettingDesc}"/>
+                </StackPanel>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding CaptureFormats}" SelectedItem="{Binding SelectedCaptureFormat}" Margin="0"
+                          VerticalAlignment="Center" AutomationProperties.Name="Resolución de salida"/>
+              </Grid>
+              <Border Height="1" Background="{StaticResource LineSubtle}" Margin="0,8"/>
+
+              <!-- Row: FPS & Bitrate -->
+              <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="116"/>
+                  <ColumnDefinition Width="12"/>
+                  <ColumnDefinition Width="116"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                  <TextBlock Text="FPS y bitrate objetivo (Mbps)" Style="{StaticResource SettingTitle}"/>
+                  <TextBlock Text="{Binding HardwareCapabilitySummary}" Style="{StaticResource SettingDesc}"/>
+                </StackPanel>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding FrameRates}" SelectedItem="{Binding SelectedFps}" Margin="0"
+                          VerticalAlignment="Center" AutomationProperties.Name="Cuadros por segundo" ToolTip="Cuadros por segundo (FPS)"/>
+                <ComboBox Grid.Column="3" ItemsSource="{Binding Bitrates}" SelectedItem="{Binding BitrateMbps}" Margin="0"
+                          VerticalAlignment="Center" AutomationProperties.Name="Bitrate en Mbps" ToolTip="Bitrate objetivo en Mbps"/>
+              </Grid>
+              <Border Height="1" Background="{StaticResource LineSubtle}" Margin="0,8"/>
+
+              <!-- Row: Buffer History -->
+              <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="244"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                  <TextBlock Text="Historial del búfer (Instant Replay)" Style="{StaticResource SettingTitle}"/>
+                  <TextBlock Text="Tiempo máximo que FragClips conserva en memoria para guardar." Style="{StaticResource SettingDesc}"/>
+                </StackPanel>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding BufferChoices}" SelectedValuePath="Seconds" SelectedValue="{Binding BufferSeconds}" Margin="0"
+                          VerticalAlignment="Center" AutomationProperties.Name="Duración del historial del búfer"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <!-- Storage Destination -->
+          <Border Style="{StaticResource Panel}">
+            <StackPanel>
+              <TextBlock Text="Almacenamiento local" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
+              <TextBlock Text="Carpeta raíz · se creará una subcarpeta por juego" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,6"/>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox Text="{Binding Destination,UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0"
+                         AutomationProperties.Name="Carpeta de destino"/>
+                <Button Grid.Column="1" Click="ChooseFolder" Margin="0">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,7,0"/>
+                    <TextBlock Text="Elegir carpeta…"/>
+                  </StackPanel>
+                </Button>
+              </Grid>
+              <TextBlock Text="{Binding StorageStatus}" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,10,0,6"/>
+              <WrapPanel>
+                <Button Content="Organizar carpetas antiguas" Click="OrganizeLegacyStorage" IsEnabled="{Binding CanOrganizeStorage}" Margin="0,4,6,0"/>
+                <Button Content="Abrir datos internos" Click="OpenInternalStorage" Margin="0,4,0,0" ToolTip="{Binding InternalStoragePath}"/>
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </TabItem>
+
+    <!-- 2. AUDIO Y MICRÓFONO -->
+    <TabItem Style="{StaticResource SettingsRailTabItem}">
+      <TabItem.Header>
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Text="&#xE767;" Style="{StaticResource Icon}" FontSize="14" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=TabItem}}"/>
+          <TextBlock Text="Audio y voz" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=TabItem}}"/>
+        </StackPanel>
+      </TabItem.Header>
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,4,8" HorizontalAlignment="Stretch">
+          <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,12">
+                <Border DockPanel.Dock="Right" Background="{StaticResource PillSurface}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Padding="8,3">
+                  <TextBlock Text="AAC 256 kbps · 48 kHz" FontSize="11" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+                </Border>
+                <TextBlock Text="Mezcla de captura" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+              </DockPanel>
+
+              <StackPanel IsEnabled="{Binding CanConfigure}">
+                <Grid Margin="0,4">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="260"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Text="Fuente de audio" Style="{StaticResource SettingTitle}"/>
+                    <TextBlock Text="Captura solo el proceso del juego o todo el audio del PC (juego + Discord)." Style="{StaticResource SettingDesc}"/>
+                  </StackPanel>
+                  <ComboBox Grid.Column="1" ItemsSource="{Binding AudioModes}" SelectedItem="{Binding SelectedAudio}" Margin="0"
+                            VerticalAlignment="Center" AutomationProperties.Name="Modo de audio"/>
+                </Grid>
+                <Border Height="1" Background="{StaticResource LineSubtle}" Margin="0,10"/>
+
+                <Grid Margin="0,4">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Text="Incluir micrófono" Style="{StaticResource SettingTitle}"/>
+                    <TextBlock Text="Mezcla tu voz en el clip listo para compartir y guarda juego y micrófono aparte para silenciar tu voz en el Editor." Style="{StaticResource SettingDesc}"/>
+                  </StackPanel>
+                  <CheckBox Grid.Column="1" IsChecked="{Binding IncludeMicrophone}" Style="{StaticResource ToggleSwitch}"
+                            AutomationProperties.Name="Incluir micrófono"/>
+                </Grid>
+              </StackPanel>
+              <Border Height="1" Background="{StaticResource LineSubtle}" Margin="0,10"/>
+
+              <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                  <TextBlock Text="Confirmación sonora en juego" Style="{StaticResource SettingTitle}"/>
+                  <TextBlock Text="Reproduce un tono discreto cuando FragClips detecta un juego o guarda un clip." Style="{StaticResource SettingDesc}"/>
+                </StackPanel>
+                <CheckBox Grid.Column="1" IsChecked="{Binding SoundFeedback}" Style="{StaticResource ToggleSwitch}"
+                          AutomationProperties.Name="Confirmación sonora en juego"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </TabItem>
+
+    <!-- 3. JUEGOS Y DETECCIÓN -->
+    <TabItem Style="{StaticResource SettingsRailTabItem}">
+      <TabItem.Header>
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Text="&#xE7FC;" Style="{StaticResource Icon}" FontSize="14" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=TabItem}}"/>
+          <TextBlock Text="Juegos y detección" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=TabItem}}"/>
+        </StackPanel>
+      </TabItem.Header>
+      <Grid HorizontalAlignment="Stretch" Margin="0,0,0,4">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="12"/>
+          <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Auto-detect Switch Card -->
+        <Border Style="{StaticResource Panel}">
+          <StackPanel>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                <TextBlock Text="Detección automática de juegos" Style="{StaticResource SettingTitle}"/>
+                <TextBlock Text="Al abrir Call of Duty u otro juego reconocido, Instant Replay se arma solo sin hooks ni inyección." Style="{StaticResource SettingDesc}"/>
+              </StackPanel>
+              <CheckBox Grid.Column="1" IsChecked="{Binding AutoDetect}" Style="{StaticResource ToggleSwitch}"
+                        AutomationProperties.AutomationId="AutoDetectGames" AutomationProperties.Name="Detectar juegos e iniciar el búfer"/>
+            </Grid>
+            <Border Background="{StaticResource CalloutSurface}" BorderBrush="{StaticResource LineSubtle}" BorderThickness="1" CornerRadius="7" Padding="10,7" Margin="0,12,0,0">
+              <StackPanel Orientation="Horizontal">
+                <Ellipse Width="7" Height="7" Fill="{StaticResource BrandViolet}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock Text="{Binding DetectionStatus}" Foreground="{StaticResource Accent}" FontSize="12"
+                           AutomationProperties.AutomationId="DetectionStatus"
+                           automation:AutomationProperties.LiveSetting="Polite"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <!-- Discovered Games Manager -->
+        <Border Grid.Row="2" Style="{StaticResource Panel}">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+              <DockPanel Margin="0,0,0,8">
+                <TextBlock DockPanel.Dock="Right" Text="Steam · Battle.net · Xbox · Epic · Riot" FontSize="11" Foreground="{StaticResource Placeholder}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                <TextBlock Text="Juegos registrados" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+              </DockPanel>
+              <StackPanel Orientation="Horizontal">
+                <Button Click="DiscoverPcGames" IsEnabled="{Binding CanScanGames}" Style="{StaticResource PrimaryButton}" Padding="11,6" Margin="0,0,8,0"
+                        ToolTip="Explora Steam, Battle.net, Xbox/Game Pass, Epic, Riot, Ubisoft, GOG y Registro (sin hooks)">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="12.5" Foreground="White" Margin="0,0,7,0"/>
+                    <TextBlock Text="Escanear juegos del PC" Foreground="White" FontWeight="SemiBold"/>
+                  </StackPanel>
+                </Button>
+                <Button Click="DiscoverFolder" IsEnabled="{Binding CanScanGames}" Padding="10,6" Margin="0,0,8,0"
+                        ToolTip="Explora una carpeta o disco específico de juegos">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}" FontSize="12.5" Margin="0,0,6,0"/>
+                    <TextBlock Text="Explorar carpeta…"/>
+                  </StackPanel>
+                </Button>
+                <Button Click="AddGame" Padding="10,6" Margin="0,0,8,0">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,6,0"/>
+                    <TextBlock Text="Añadir .exe…"/>
+                  </StackPanel>
+                </Button>
+                <Button Click="RemoveGame" IsEnabled="{Binding HasSelectedGame}" Style="{StaticResource DangerButton}" Padding="10,6" Margin="0"
+                        ToolTip="Quitar juego seleccionado" AutomationProperties.Name="Quitar juego seleccionado">
+                  <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="13" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"/>
+                </Button>
+              </StackPanel>
+            </StackPanel>
+
+            <Border Background="{StaticResource Canvas}" BorderBrush="{StaticResource LineSubtle}" BorderThickness="1" CornerRadius="8" Padding="4">
+              <Grid>
+                <ListBox ItemsSource="{Binding Games}" SelectedItem="{Binding SelectedGame}"
+                         MinHeight="180"
+                         AutomationProperties.AutomationId="GameProfiles" AutomationProperties.Name="Lista de perfiles de juegos">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <Grid Margin="4,3" ToolTip="{Binding Executable}">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto"/>
+                          <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#xE7FC;" Style="{StaticResource Icon}" FontSize="14" Foreground="{StaticResource Accent}" Margin="0,0,10,0"/>
+                        <StackPanel Grid.Column="1">
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding Executable}" Foreground="{StaticResource Placeholder}" FontSize="11" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Text="Pulsa «Escanear juegos del PC» para importar tu biblioteca instalada. Call of Duty y títulos populares ya vienen reconocidos."
+                           Foreground="{StaticResource Placeholder}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           TextAlignment="Center" Margin="24">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="Visibility" Value="Collapsed"/>
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Games.Count}" Value="0">
+                          <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+              </Grid>
+            </Border>
+          </DockPanel>
+        </Border>
+      </Grid>
+    </TabItem>
+
+    <!-- 4. ATAJOS Y SISTEMA -->
+    <TabItem Style="{StaticResource SettingsRailTabItem}">
+      <TabItem.Header>
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Text="&#xE765;" Style="{StaticResource Icon}" FontSize="14" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=TabItem}}"/>
+          <TextBlock Text="Atajos y sistema" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=TabItem}}"/>
+        </StackPanel>
+      </TabItem.Header>
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,4,8" HorizontalAlignment="Stretch">
+
+          <!-- Global Shortcut Recorder -->
+          <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock Text="Atajo global para guardar clip" Style="{StaticResource SectionTitle}" Margin="0,0,0,4"/>
+              <TextBlock Text="Haz clic en el recuadro, presiona tu combinación de teclas y pulsa Aplicar." Style="{StaticResource SettingDesc}" Margin="0,0,0,12"/>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="260"/>
+                  <ColumnDefinition Width="10"/>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="ShortcutInput" IsReadOnly="True" PreviewKeyDown="CaptureShortcut" Margin="0"
+                         Background="{StaticResource Canvas}" BorderBrush="#333344"
+                         Tag="{Binding ShortcutLabel}"
+                         AutomationProperties.Name="Combinación del atajo global" FontSize="16" FontWeight="SemiBold"/>
+                <Button Grid.Column="2" x:Name="ApplyShortcutButton" Content="Aplicar atajo" Click="ApplyShortcut" IsEnabled="False"
+                        AutomationProperties.AutomationId="ApplyShortcut" Style="{StaticResource PrimaryButton}" Margin="0"/>
+              </Grid>
+              <TextBlock Text="{Binding ShortcutStatus}" FontSize="11.5" Foreground="{StaticResource Muted}" Margin="0,8,0,0"
+                         AutomationProperties.AutomationId="ShortcutStatus"
+                         automation:AutomationProperties.LiveSetting="Polite"/>
+            </StackPanel>
+          </Border>
+
+          <!-- Windows Startup & System Tray -->
+          <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock Text="Integración con Windows" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+
+              <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                  <TextBlock Text="Iniciar con Windows en segundo plano" Style="{StaticResource SettingTitle}"/>
+                  <TextBlock Text="Arranca silenciosamente en la bandeja del sistema listo para cuando abras un juego." Style="{StaticResource SettingDesc}"/>
+                </StackPanel>
+                <CheckBox Grid.Column="1" IsChecked="{Binding RunAtStartup}" Style="{StaticResource ToggleSwitch}"
+                          AutomationProperties.AutomationId="RunAtStartup" AutomationProperties.Name="Iniciar con Windows en segundo plano"/>
+              </Grid>
+              <Border Height="1" Background="{StaticResource LineSubtle}" Margin="0,10"/>
+
+              <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                  <TextBlock Text="Mantener en la bandeja al cerrar" Style="{StaticResource SettingTitle}"/>
+                  <TextBlock Text="Al cerrar la ventana con captura o detección activa, FragClips sigue vigilando en la bandeja." Style="{StaticResource SettingDesc}"/>
+                </StackPanel>
+                <CheckBox Grid.Column="1" IsChecked="{Binding MinimizeToTray}" Style="{StaticResource ToggleSwitch}"
+                          AutomationProperties.Name="Mantener en la bandeja al cerrar"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <!-- GitHub Releases Auto-Updater -->
+          <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,10">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                  <Border Background="{StaticResource PillSurface}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Padding="8,2.5" Margin="0,0,8,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding CurrentVersionBadge}" FontSize="11" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+                  </Border>
+                  <Button Click="CheckUpdates" IsEnabled="{Binding CanCheckUpdates}" Margin="0" Padding="11,6" MinHeight="32">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,6,0"/>
+                      <TextBlock Text="Buscar actualizaciones"/>
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                  <TextBlock Text="Actualizaciones" Style="{StaticResource SectionTitle}"/>
+                  <TextBlock Text="Canal oficial: github.com/yulianocuevas/FragClips" Style="{StaticResource SettingDesc}"/>
+                </StackPanel>
+              </DockPanel>
+
+              <Grid Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                  <TextBlock Text="Comprobar automáticamente al iniciar" Style="{StaticResource SettingTitle}"/>
+                  <TextBlock Text="Detecta versiones nuevas en GitHub Releases; nunca interrumpe una partida ni instala sin tu permiso." Style="{StaticResource SettingDesc}"/>
+                </StackPanel>
+                <CheckBox Grid.Column="1" IsChecked="{Binding AutoCheckUpdates}" Style="{StaticResource ToggleSwitch}"
+                          AutomationProperties.Name="Comprobar actualizaciones al iniciar"/>
+              </Grid>
+
+              <ProgressBar Value="{Binding UpdateProgress,Mode=OneWay}" Maximum="100" Margin="0,0,0,8"
+                           IsIndeterminate="{Binding CheckingUpdates}"
+                           Visibility="{Binding UpdateBusy,Converter={StaticResource VisibleWhenTrue}}"/>
+
+              <TextBlock Text="{Binding UpdateStatus}" FontSize="11.5" Foreground="{StaticResource Muted}"
+                         AutomationProperties.AutomationId="UpdateStatus"
+                         automation:AutomationProperties.LiveSetting="Polite"/>
+
+              <!-- Available Update Action Card -->
+              <Border Background="{StaticResource SelectionSurface}" BorderBrush="{StaticResource SelectionBorder}" BorderThickness="1"
+                      CornerRadius="8" Padding="12,10" Margin="0,10,0,0"
+                      Visibility="{Binding HasAvailableUpdate,Converter={StaticResource VisibleWhenTrue}}">
+                <DockPanel>
+                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Click="InstallUpdate" IsEnabled="{Binding CanInstallUpdate}" Style="{StaticResource PrimaryButton}" Margin="0,0,6,0" Padding="12,6" MinHeight="32">
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE896;" Style="{StaticResource Icon}" FontSize="12" Foreground="White" Margin="0,0,6,0"/>
+                        <TextBlock Text="Descargar e instalar" Foreground="White" FontWeight="SemiBold"/>
+                      </StackPanel>
+                    </Button>
+                    <Button Click="OpenUpdatePage" Padding="10,6" MinHeight="32" Margin="0" ToolTip="Abrir página del release en el navegador">
+                      <TextBlock Text="&#xE8A7;" Style="{StaticResource Icon}" FontSize="12"/>
+                    </Button>
+                  </StackPanel>
+                  <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="{Binding AvailableUpdateTitle}" FontWeight="SemiBold" FontSize="13"/>
+                    <TextBlock Text="{Binding AvailableUpdateSummary}" Foreground="{StaticResource Accent}" FontSize="11.5" Margin="0,2,0,0"/>
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <!-- Compact Privacy & Identity Footer Strip -->
+          <Border Background="{StaticResource CalloutSurface}" BorderBrush="{StaticResource LineSubtle}" BorderThickness="1" CornerRadius="9" Padding="14,11">
+            <DockPanel>
+              <Image DockPanel.Dock="Left" Source="pack://application:,,,/FragClips.App;component/Assets/app-symbol-256.png"
+                     Width="26" Height="26" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="FragClips · Estudio local sin cuenta ni telemetría" FontWeight="SemiBold" FontSize="12"/>
+                <TextBlock Text="Tus clips y proyectos permanecen siempre en tu disco. Sin hooks en juegos ni subida automática." Foreground="{StaticResource Muted}" FontSize="11" Margin="0,2,0,0"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </TabItem>
+  </TabControl>
+</UserControl>

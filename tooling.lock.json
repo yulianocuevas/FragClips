@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "dotnet": {
+    "version": "10.0.404",
+    "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-win-x64.zip",
+    "archive": "dotnet-sdk-10.0.404-win-x64.zip",
+    "algorithm": "SHA512",
+    "hash": "330ddd2665b43cd2e428216a0d8ea1ac7bb19b5434fdc530e62010dc3b52823a620bf95489d628e1ed6f5122401793ee4887cca4a019122361a1231497f632ee",
+    "source": "https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json"
+  },
+  "ffmpeg": {
+    "version": "n8.1.4-3-gdda796fddf-20261204",
+    "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-04-12-45/ffmpeg-n8.1.4-3-gdda796fddf-win64-lgpl-shared-8.1.zip",
+    "archive": "ffmpeg-n8.1.4-3-gdda796fddf-win64-lgpl-shared-8.1.zip",
+    "algorithm": "SHA256",
+    "hash": "b5b8b170e1f682e5e6da8a759cfd36d542cb910c233145a2f555da635d9540df",
+    "directory": "ffmpeg-n8.1.4-3-gdda796fddf-win64-lgpl-shared-8.1",
+    "source": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-12-04-12-45",
+    "license": "LGPL-3.0-or-later; dependencias adicionales por auditar antes de distribuir",
+    "ffmpegExeSha256": "75a73129e0f26fa8e7e646dde3d40698daefc2e5829117eb587f306253daa993",
+    "ffprobeExeSha256": "6313891b6a73fa4c1bd7e40ea20c10e919489c07de46f1f4095521771b5b545a"
+  }
+}
