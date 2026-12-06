@@ -96,11 +96,20 @@ internal static class Program
         try
         {
             Directory.SetCurrentDirectory(root);
-            var appSettings = new AppSettings(1, Path.Combine(root, "clips"), "auto", "process", 60, 60, 30, "1920x1080", 35, SoundFeedback: false, MinimizeToTray: true);
+            var appSettings = new AppSettings(1, Path.Combine(root, "clips"), "auto", "process", 60, 60, 30, "1920x1080", 35, SoundFeedback: false, MinimizeToTray: true, ExportFormat: "2560x1440", ExportFps: 60, CropToFill: true);
             SettingsFiles.Save("capture-relative.json", appSettings);
             var loadedSettings = SettingsFiles.Load(Path.Combine(root, "capture-relative.json"));
-            Require(loadedSettings is not null && loadedSettings.Fps == 60 && !loadedSettings.SoundFeedback && loadedSettings.MinimizeToTray,
-                "SettingsFiles soporta ruta relativa, escritura atómica y preferencias de sonido/bandeja");
+            Require(loadedSettings is not null && loadedSettings.Fps == 60 && !loadedSettings.SoundFeedback && loadedSettings.MinimizeToTray
+                && loadedSettings.ExportFormat == "2560x1440" && loadedSettings.CropToFill,
+                "SettingsFiles soporta ruta relativa, escritura atómica y preferencias de sonido/bandeja/editor");
+
+            // Verify LoadResilient preserves valid settings if one unrelated field is invalid.
+            var mixedPath = Path.Combine(root, "capture-mixed.json");
+            File.WriteAllText(mixedPath, """{"Version":1,"Destination":"clips-rel","Encoder":"nvenc","Audio":"system","Fps":60,"BufferSeconds":60,"ClipSeconds":60,"CaptureFormat":"2560x1440","BitrateMbps":999,"SoundFeedback":false,"MinimizeToTray":false}""");
+            var resilient = SettingsFiles.LoadResilient(mixedPath, Path.Combine(root, "fallback"));
+            Require(resilient is not null && resilient.Encoder == "nvenc" && resilient.Audio == "system"
+                && resilient.CaptureFormat == "2560x1440" && resilient.BitrateMbps == 50 && !resilient.SoundFeedback,
+                "LoadResilient conserva ajustes válidos aunque un campo esté fuera de rango");
         }
         finally { Directory.SetCurrentDirectory(previousCwd); }
 

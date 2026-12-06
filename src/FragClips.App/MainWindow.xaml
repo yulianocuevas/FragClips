@@ -115,9 +115,12 @@
                 </Ellipse>
                 <TextBlock Text="GUARDAR CLIP" Style="{StaticResource Label}" Margin="0" FontSize="10"/>
               </DockPanel>
-              <Border Style="{StaticResource Keycap}" HorizontalAlignment="Left">
-                <TextBlock Text="{Binding ShortcutLabel}" Foreground="{DynamicResource Text}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="NoWrap"/>
-              </Border>
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding ClipDurationLabel}" Foreground="{DynamicResource Accent}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="NoWrap"/>
+                <Border Style="{StaticResource Keycap}" HorizontalAlignment="Left">
+                  <TextBlock Text="{Binding ShortcutLabel}" Foreground="{DynamicResource Text}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="NoWrap"/>
+                </Border>
+              </DockPanel>
             </StackPanel>
           </Border>
         </Grid>

@@ -224,13 +224,30 @@ internal sealed partial class MainViewModel : INotifyPropertyChanged
         {
             if (!Intervals.Contains(value)) return;
             clipSeconds = value;
-            if (value > bufferSeconds && !Busy) BufferSeconds = Buffers.First(b => b >= value);
+            if (!Busy)
+            {
+                var matchingBuffer = Buffers.First(b => b >= value);
+                if (bufferSeconds != matchingBuffer)
+                {
+                    bufferSeconds = matchingBuffer;
+                    Changed(nameof(BufferSeconds));
+                    Changed(nameof(ActiveProfileSummary));
+                }
+            }
             if (Busy && value > bufferSeconds) Detail = "La sesión actual retiene " + bufferSeconds + " s. Detén la captura y amplía el historial antes de guardar ese intervalo.";
             Changed();
+            Changed(nameof(ClipDurationLabel));
+            Changed(nameof(SaveClipButtonLabel));
             QueueCaptureSettingsSave();
             CommandManager.InvalidateRequerySuggested();
         }
     }
+
+    public string ClipDurationLabel => clipSeconds >= 60
+        ? $"{clipSeconds / 60} min"
+        : $"{clipSeconds} s";
+
+    public string SaveClipButtonLabel => $"Guardar últimos {ClipDurationLabel}";
 
     public int[] Buffers { get; } = [.. CaptureProfiles.BufferSecondsOptions];
     public Choice[] CaptureFormats { get; } =
@@ -304,8 +321,8 @@ internal sealed partial class MainViewModel : INotifyPropertyChanged
                 "system" => IncludeMicrophone ? "Audio PC + mic" : "Audio PC (juego + Discord)",
                 _ => "Sin audio"
             };
-            var buf = BufferSeconds >= 60 ? $"{BufferSeconds / 60} min" : $"{BufferSeconds} s";
-            return $"{res} · {SelectedFps} FPS · {enc} HQ · {BitrateMbps} Mbps · Búfer {buf} · {aud}";
+            var buf = ClipDurationLabel;
+            return $"{res} · {SelectedFps} FPS · {enc} HQ · {BitrateMbps} Mbps · Clip {buf} · {aud}";
         }
     }
 

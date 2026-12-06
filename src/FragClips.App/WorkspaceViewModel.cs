@@ -298,13 +298,13 @@ internal sealed partial class MainViewModel
         new("Prueba rápida · 720p", "1280x720")
     ];
     private Choice? exportFormat;
-    public Choice ExportFormat { get => exportFormat ?? ExportFormats[0]; set { exportFormat = value; Changed(); } }
+    public Choice ExportFormat { get => exportFormat ?? ExportFormats[0]; set { if (Equals(exportFormat, value)) return; exportFormat = value; Changed(); QueueCaptureSettingsSave(); } }
 
     private int exportFps = 60;
-    public int ExportFps { get => exportFps; set { exportFps = value; Changed(); } }
+    public int ExportFps { get => exportFps; set { if (exportFps == value) return; exportFps = value; Changed(); QueueCaptureSettingsSave(); } }
 
     private bool cropToFill;
-    public bool CropToFill { get => cropToFill; set { cropToFill = value; Changed(); } }
+    public bool CropToFill { get => cropToFill; set { if (cropToFill == value) return; cropToFill = value; Changed(); QueueCaptureSettingsSave(); } }
 
     private string DataDirectory => paths.DataDirectory;
     public string InternalStoragePath => DataDirectory;
@@ -349,16 +349,18 @@ internal sealed partial class MainViewModel
             if (hw.Supports120Fps && !FrameRates.Contains(120))
                 FrameRates.Add(120);
 
-            var settings = await Task.Run(() => SettingsFiles.Load(Path.Combine(DataDirectory, "capture.json")));
+            var settings = await Task.Run(() => SettingsFiles.LoadResilient(Path.Combine(DataDirectory, "capture.json"), paths.DefaultClips));
             if (settings is not null)
             {
                 destination = settings.Destination;
-                selectedEncoder = Encoders.Single(e => e.Value == settings.Encoder);
-                selectedAudio = AudioModes.Single(a => a.Value == settings.Audio);
+                selectedEncoder = Encoders.FirstOrDefault(e => e.Value == settings.Encoder) ?? Encoders[0];
+                selectedAudio = AudioModes.FirstOrDefault(a => a.Value == settings.Audio) ?? AudioModes[0];
+                if (settings.Fps == 120 && hw.HasHardwareGpu && !FrameRates.Contains(120))
+                    FrameRates.Add(120);
                 selectedFps = FrameRates.Contains(settings.Fps) ? settings.Fps : 60;
-                bufferSeconds = settings.BufferSeconds;
                 clipSeconds = settings.ClipSeconds;
-                selectedCaptureFormat = CaptureFormats.Single(f => f.Value == settings.CaptureFormat);
+                bufferSeconds = Math.Max(settings.BufferSeconds, Buffers.First(b => b >= clipSeconds));
+                selectedCaptureFormat = CaptureFormats.FirstOrDefault(f => f.Value == settings.CaptureFormat) ?? CaptureFormats[0];
                 bitrateMbps = settings.BitrateMbps;
                 soundFeedback = settings.SoundFeedback;
                 minimizeToTray = settings.MinimizeToTray;
@@ -370,6 +372,9 @@ internal sealed partial class MainViewModel
                 recordingShortcut = settings.RecordingShortcut ?? new FragClips.Core.Input.Shortcut(1, 0x78);
                 showCaptureOverlay = settings.ShowCaptureOverlay;
                 captureStorageDirectory = settings.CaptureStorageDirectory;
+                exportFormat = ExportFormats.FirstOrDefault(f => f.Value == settings.ExportFormat) ?? ExportFormats[0];
+                exportFps = FrameRates.Contains(settings.ExportFps) ? settings.ExportFps : 60;
+                cropToFill = settings.CropToFill;
                 Changed(nameof(CaptureStorageDirectory));
                 Changed(nameof(RecordingShortcutLabel));
                 Changed(nameof(ShowCaptureOverlay));
@@ -379,6 +384,8 @@ internal sealed partial class MainViewModel
                 Changed(nameof(SelectedFps));
                 Changed(nameof(BufferSeconds));
                 Changed(nameof(ClipSeconds));
+                Changed(nameof(ClipDurationLabel));
+                Changed(nameof(SaveClipButtonLabel));
                 Changed(nameof(SelectedCaptureFormat));
                 Changed(nameof(BitrateMbps));
                 Changed(nameof(SoundFeedback));
@@ -386,6 +393,9 @@ internal sealed partial class MainViewModel
                 Changed(nameof(IncludeMicrophone));
                 Changed(nameof(UpdateRepository));
                 Changed(nameof(AutoCheckUpdates));
+                Changed(nameof(ExportFormat));
+                Changed(nameof(ExportFps));
+                Changed(nameof(CropToFill));
                 Changed(nameof(ActiveProfileSummary));
                 UpdateStatus = $"Canal oficial: github.com/{updateRepository}";
             }
@@ -401,7 +411,8 @@ internal sealed partial class MainViewModel
         var snapshot = new AppSettings(1, Destination, SelectedEncoder.Value, SelectedAudio.Value,
             SelectedFps, BufferSeconds, ClipSeconds, SelectedCaptureFormat.Value, BitrateMbps,
             SoundFeedback, MinimizeToTray, IncludeMicrophone, UpdateRepository.Trim(), AutoCheckUpdates,
-            RecordingShortcut, ShowCaptureOverlay, SelectedOutputDevice.Id, SelectedMicrophoneDevice.Id, captureStorageDirectory);
+            RecordingShortcut, ShowCaptureOverlay, SelectedOutputDevice.Id, SelectedMicrophoneDevice.Id, captureStorageDirectory,
+            ExportFormat.Value, ExportFps, CropToFill);
         var preceding = captureSettingsWork;
         captureSettingsWork = PersistAsync();
         async Task PersistAsync()
@@ -419,7 +430,8 @@ internal sealed partial class MainViewModel
             var settings = new AppSettings(1, Destination, SelectedEncoder.Value, SelectedAudio.Value,
                 SelectedFps, BufferSeconds, ClipSeconds, SelectedCaptureFormat.Value, BitrateMbps,
                 SoundFeedback, MinimizeToTray, IncludeMicrophone, UpdateRepository.Trim(), AutoCheckUpdates,
-                RecordingShortcut, ShowCaptureOverlay, SelectedOutputDevice.Id, SelectedMicrophoneDevice.Id, captureStorageDirectory);
+                RecordingShortcut, ShowCaptureOverlay, SelectedOutputDevice.Id, SelectedMicrophoneDevice.Id, captureStorageDirectory,
+                ExportFormat.Value, ExportFps, CropToFill);
             await Task.Run(() => SettingsFiles.Save(Path.Combine(DataDirectory, "capture.json"), settings));
         }
         catch (Exception ex) { Detail = "No se guardaron preferencias de captura: " + ex.Message; }
@@ -427,7 +439,7 @@ internal sealed partial class MainViewModel
 
     public async Task InitializeWorkspaceAsync()
     {
-        ExportFormat = ExportFormats[0];
+        exportFormat ??= ExportFormats[0];
         selectedSort = SortChoices[0];
         Changed(nameof(SelectedSort));
         try

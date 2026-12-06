@@ -118,27 +118,29 @@
           <TextBlock Text="{Binding CaptureHealth}" Foreground="{DynamicResource Placeholder}" FontSize="11" Margin="0,8,0,0"
                      AutomationProperties.AutomationId="CaptureHealth"/>
 
-          <Grid Margin="0,12,0,0">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="96"/>
-              <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <ComboBox ItemsSource="{Binding IntervalChoices}" SelectedValuePath="Seconds" SelectedValue="{Binding ClipSeconds}"
-                      Margin="0,0,8,0" AutomationProperties.Name="Duración del clip"/>
-            <Button Grid.Column="1" Command="{Binding SaveCommand}" Margin="0"
-                    AutomationProperties.AutomationId="SaveReplay" AutomationProperties.Name="Guardar los últimos segundos como clip" Style="{StaticResource PrimaryButton}">
+          <Button Command="{Binding SaveCommand}" Margin="0,12,0,0"
+                  AutomationProperties.AutomationId="SaveReplay" AutomationProperties.Name="Guardar los últimos segundos como clip"
+                  Style="{StaticResource PrimaryButton}" ToolTip="Cambia la duración en Ajustes → Video y búfer">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="&#xE74E;" Style="{StaticResource Icon}" FontSize="13" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,7,0"/>
+              <TextBlock Text="{Binding SaveClipButtonLabel}" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" FontWeight="SemiBold"/>
+            </StackPanel>
+          </Button>
+          <Border Height="1" Background="{DynamicResource LineSubtle}" Margin="0,12,0,10"/>
+          <DockPanel>
+            <Border DockPanel.Dock="Right" Style="{StaticResource Keycap}" VerticalAlignment="Center" Padding="7,3" Margin="8,0,0,0">
+              <TextBlock Text="{Binding RecordingShortcutLabel}" Foreground="{DynamicResource Accent}" FontSize="11" FontWeight="SemiBold" TextWrapping="NoWrap"/>
+            </Border>
+            <Button Command="{Binding ToggleRecordingCommand}" Margin="0" Padding="10,6" MinHeight="32"
+                    AutomationProperties.AutomationId="ToggleRecording" AutomationProperties.Name="Iniciar o finalizar grabación continua">
               <StackPanel Orientation="Horizontal">
-                <TextBlock Text="&#xE74E;" Style="{StaticResource Icon}" FontSize="13" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,7,0"/>
-                <TextBlock Text="Guardar clip" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" FontWeight="SemiBold"/>
+                <Ellipse Width="7" Height="7" Fill="{DynamicResource Danger}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding RecordingButtonLabel}" FontSize="12" TextTrimming="CharacterEllipsis"/>
               </StackPanel>
             </Button>
-          </Grid>
-          <Border Height="1" Background="{DynamicResource Line}" Margin="0,12,0,10"/>
-          <TextBlock Text="{Binding RecordingStatus}" Foreground="{DynamicResource Muted}" FontSize="11"
+          </DockPanel>
+          <TextBlock Text="{Binding RecordingStatus}" Foreground="{DynamicResource Placeholder}" FontSize="11" Margin="0,6,0,0"
                      AutomationProperties.LiveSetting="Polite"/>
-          <Button Content="{Binding RecordingButtonLabel}" Command="{Binding ToggleRecordingCommand}" Margin="0,8,0,0"
-                  AutomationProperties.AutomationId="ToggleRecording" AutomationProperties.Name="Iniciar o finalizar grabación continua"/>
-          <TextBlock Text="{Binding RecordingShortcutLabel}" Foreground="{DynamicResource Accent}" FontSize="11" Margin="0,5,0,0"/>
         </StackPanel>
       </Border>
 

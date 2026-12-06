@@ -107,18 +107,18 @@
               </Grid>
               <Border Height="1" Background="{DynamicResource LineSubtle}" Margin="0,8"/>
 
-              <!-- Row: Buffer History -->
+              <!-- Row: Unified Clip Duration -->
               <Grid Margin="0,4">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="*"/>
                   <ColumnDefinition Width="244"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="Historial del búfer (Instant Replay)" Style="{StaticResource SettingTitle}"/>
-                  <TextBlock Text="Tiempo máximo del historial temporal en disco que puedes guardar como clip." Style="{StaticResource SettingDesc}"/>
+                  <TextBlock Text="Duración del clip (Instant Replay)" Style="{StaticResource SettingTitle}"/>
+                  <TextBlock Text="Tiempo general que se guarda al pulsar tu atajo. El búfer se ajusta automáticamente." Style="{StaticResource SettingDesc}"/>
                 </StackPanel>
-                <ComboBox Grid.Column="1" ItemsSource="{Binding BufferChoices}" SelectedValuePath="Seconds" SelectedValue="{Binding BufferSeconds}" Margin="0"
-                          VerticalAlignment="Center" AutomationProperties.Name="Duración del historial del búfer"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding IntervalChoices}" SelectedValuePath="Seconds" SelectedValue="{Binding ClipSeconds}" Margin="0"
+                          VerticalAlignment="Center" AutomationProperties.Name="Duración del clip"/>
               </Grid>
             </StackPanel>
           </Border>
@@ -126,32 +126,63 @@
           <!-- Storage Destination -->
           <Border Style="{StaticResource Panel}">
             <StackPanel>
-              <TextBlock Text="Almacenamiento local" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
-              <TextBlock Text="Carpeta raíz · se creará una subcarpeta por juego" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,0,0,6"/>
-              <Grid>
+              <TextBlock Text="Almacenamiento local" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+
+              <!-- Row: Clips Folder -->
+              <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="244"/>
+                  <ColumnDefinition Width="8"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                  <TextBlock Text="Carpeta de clips" Style="{StaticResource SettingTitle}"/>
+                  <TextBlock Text="Se organiza en una subcarpeta limpia por juego." Style="{StaticResource SettingDesc}"/>
+                </StackPanel>
+                <TextBox Grid.Column="1" Text="{Binding Destination,UpdateSourceTrigger=PropertyChanged}" Margin="0"
+                         VerticalAlignment="Center" AutomationProperties.Name="Carpeta de destino"/>
+                <Button Grid.Column="3" Click="ChooseFolder" Margin="0" Padding="10,7" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="12.5" Margin="0,0,6,0"/>
+                    <TextBlock Text="Elegir…"/>
+                  </StackPanel>
+                </Button>
+              </Grid>
+              <Border Height="1" Background="{DynamicResource LineSubtle}" Margin="0,10"/>
+
+              <!-- Row: Temp / Buffer Cache -->
+              <Grid Margin="0,4">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="*"/>
                   <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBox Text="{Binding Destination,UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0"
-                         AutomationProperties.Name="Carpeta de destino"/>
-                <Button Grid.Column="1" Click="ChooseFolder" Margin="0">
+                <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                  <TextBlock Text="Unidad para caché y temporales" Style="{StaticResource SettingTitle}"/>
+                  <TextBlock Text="{Binding CaptureStorageDirectory}" Style="{StaticResource SettingDesc}" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <Button Grid.Column="1" Click="ChooseCaptureStorage" IsEnabled="{Binding CanConfigure}" Margin="0" Padding="11,7"
+                        VerticalAlignment="Center" AutomationProperties.Name="Elegir carpeta privada del búfer">
                   <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,7,0"/>
-                    <TextBlock Text="Elegir carpeta…"/>
+                    <TextBlock Text="&#xEDA2;" Style="{StaticResource Icon}" FontSize="12.5" Margin="0,0,6,0"/>
+                    <TextBlock Text="Cambiar unidad…"/>
                   </StackPanel>
                 </Button>
               </Grid>
-              <TextBlock Text="Búfer y grabaciones temporales" Style="{StaticResource SettingTitle}" Margin="0,12,0,4"/>
-              <TextBlock Text="{Binding CaptureStorageDirectory}" Style="{StaticResource SettingDesc}" TextWrapping="Wrap"/>
-              <Button Content="Elegir unidad para temporales…" Click="ChooseCaptureStorage" IsEnabled="{Binding CanConfigure}"
-                      HorizontalAlignment="Left" Margin="0,8,0,4" AutomationProperties.Name="Elegir carpeta privada del búfer"/>
-              <TextBlock Text="Puedes usar otra unidad si C: tiene poco espacio. Se crea una carpeta FragClips-Cache; los clips terminados mantienen su destino por juego." Style="{StaticResource SettingDesc}"/>
-              <TextBlock Text="{Binding StorageStatus}" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,10,0,6"/>
-              <WrapPanel>
-                <Button Content="Organizar carpetas antiguas" Click="OrganizeLegacyStorage" IsEnabled="{Binding CanOrganizeStorage}" Margin="0,4,6,0"/>
-                <Button Content="Abrir datos internos" Click="OpenInternalStorage" Margin="0,4,0,0" ToolTip="{Binding InternalStoragePath}"/>
-              </WrapPanel>
+              <Border Height="1" Background="{DynamicResource LineSubtle}" Margin="0,10"/>
+
+              <!-- Row: Maintenance -->
+              <DockPanel Margin="0,2,0,0">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                  <Button Click="OrganizeLegacyStorage" IsEnabled="{Binding CanOrganizeStorage}" Margin="0,0,6,0" Padding="10,6" MinHeight="30">
+                    <TextBlock Text="Organizar antiguos" FontSize="12"/>
+                  </Button>
+                  <Button Click="OpenInternalStorage" Margin="0" Padding="10,6" MinHeight="30" ToolTip="{Binding InternalStoragePath}">
+                    <TextBlock Text="Datos internos" FontSize="12"/>
+                  </Button>
+                </StackPanel>
+                <TextBlock Text="{Binding StorageStatus}" Foreground="{DynamicResource Placeholder}" FontSize="11" VerticalAlignment="Center" Margin="0,0,12,0"/>
+              </DockPanel>
             </StackPanel>
           </Border>
         </StackPanel>
@@ -171,10 +202,18 @@
           <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
             <StackPanel>
               <DockPanel Margin="0,0,0,12">
-                <Border DockPanel.Dock="Right" Background="{DynamicResource PillSurface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="6" Padding="8,3">
-                  <TextBlock Text="AAC 256 kbps · 48 kHz" FontSize="11" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/>
-                </Border>
-                <TextBlock Text="Mezcla de captura" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                  <Border Background="{DynamicResource PillSurface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,0,8,0">
+                    <TextBlock Text="AAC 256 kbps · 48 kHz" FontSize="11" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/>
+                  </Border>
+                  <Button Click="RefreshAudioDevices" IsEnabled="{Binding CanConfigure}" Margin="0" Padding="9,5" MinHeight="28" ToolTip="Actualizar lista de dispositivos de audio">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="11.5" Margin="0,0,5,0"/>
+                      <TextBlock Text="Actualizar" FontSize="11.5"/>
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+                <TextBlock Text="Mezcla y dispositivos" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
               </DockPanel>
 
               <StackPanel IsEnabled="{Binding CanConfigure}">
@@ -195,6 +234,20 @@
                 <Grid Margin="0,4">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="260"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Text="Dispositivo de salida (PC)" Style="{StaticResource SettingTitle}"/>
+                    <TextBlock Text="Audífonos o altavoces usados para audio del sistema." Style="{StaticResource SettingDesc}"/>
+                  </StackPanel>
+                  <ComboBox Grid.Column="1" ItemsSource="{Binding OutputAudioDevices}" SelectedItem="{Binding SelectedOutputDevice}" Margin="0"
+                            VerticalAlignment="Center" AutomationProperties.Name="Dispositivo de salida a capturar"/>
+                </Grid>
+                <Border Height="1" Background="{DynamicResource LineSubtle}" Margin="0,10"/>
+
+                <Grid Margin="0,4">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                   </Grid.ColumnDefinitions>
                   <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
@@ -204,12 +257,20 @@
                   <CheckBox Grid.Column="1" IsChecked="{Binding IncludeMicrophone}" Style="{StaticResource ToggleSwitch}"
                             AutomationProperties.Name="Incluir micrófono"/>
                 </Grid>
-                <TextBlock Text="Salida para audio del sistema" Style="{StaticResource SettingTitle}" Margin="0,12,0,5"/>
-                <ComboBox ItemsSource="{Binding OutputAudioDevices}" SelectedItem="{Binding SelectedOutputDevice}" AutomationProperties.Name="Dispositivo de salida a capturar"/>
-                <TextBlock Text="Micrófono" Style="{StaticResource SettingTitle}" Margin="0,10,0,5"/>
-                <ComboBox ItemsSource="{Binding MicrophoneDevices}" SelectedItem="{Binding SelectedMicrophoneDevice}" AutomationProperties.Name="Micrófono a capturar"/>
-                <Button Content="Actualizar dispositivos" Click="RefreshAudioDevices" HorizontalAlignment="Left" Margin="0,10,0,6"/>
-                <TextBlock Text="{Binding AudioDeviceStatus}" Style="{StaticResource SettingDesc}"/>
+                <Border Height="1" Background="{DynamicResource LineSubtle}" Margin="0,10"/>
+
+                <Grid Margin="0,4">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="260"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Text="Micrófono" Style="{StaticResource SettingTitle}"/>
+                    <TextBlock Text="{Binding AudioDeviceStatus}" Style="{StaticResource SettingDesc}"/>
+                  </StackPanel>
+                  <ComboBox Grid.Column="1" ItemsSource="{Binding MicrophoneDevices}" SelectedItem="{Binding SelectedMicrophoneDevice}" Margin="0"
+                            VerticalAlignment="Center" AutomationProperties.Name="Micrófono a capturar"/>
+                </Grid>
               </StackPanel>
               <Border Height="1" Background="{DynamicResource LineSubtle}" Margin="0,10"/>
 
@@ -361,56 +422,72 @@
       <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="0,0,4,8" HorizontalAlignment="Stretch">
 
-          <!-- Global Shortcut Recorder -->
+          <!-- Global Shortcuts Unified Card -->
           <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
             <StackPanel>
-              <TextBlock Text="Atajo global para guardar clip" Style="{StaticResource SectionTitle}" Margin="0,0,0,4"/>
-              <TextBlock Text="Haz clic en el recuadro, presiona tu combinación de teclas y pulsa Aplicar." Style="{StaticResource SettingDesc}" Margin="0,0,0,12"/>
-              <Grid>
+              <TextBlock Text="Atajos globales" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+
+              <!-- Row: Save Instant Replay Shortcut -->
+              <Grid Margin="0,4">
                 <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="260"/>
-                  <ColumnDefinition Width="10"/>
-                  <ColumnDefinition Width="Auto"/>
                   <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="165"/>
+                  <ColumnDefinition Width="8"/>
+                  <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBox x:Name="ShortcutInput" IsReadOnly="True" PreviewKeyDown="CaptureShortcut" Margin="0"
-                         Background="{DynamicResource Canvas}" BorderBrush="#333344"
+                <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                  <TextBlock Text="Guardar clip (Instant Replay)" Style="{StaticResource SettingTitle}"/>
+                  <TextBlock Text="{Binding ShortcutStatus}" Style="{StaticResource SettingDesc}"
+                             AutomationProperties.AutomationId="ShortcutStatus" automation:AutomationProperties.LiveSetting="Polite"/>
+                </StackPanel>
+                <TextBox Grid.Column="1" x:Name="ShortcutInput" IsReadOnly="True" PreviewKeyDown="CaptureShortcut" Margin="0"
+                         Background="{DynamicResource Canvas}" BorderBrush="#333344" HorizontalContentAlignment="Center"
                          Tag="{Binding ShortcutLabel}"
-                         AutomationProperties.Name="Combinación del atajo global" FontSize="16" FontWeight="SemiBold"/>
-                <Button Grid.Column="2" x:Name="ApplyShortcutButton" Content="Aplicar atajo" Click="ApplyShortcut" IsEnabled="False"
-                        AutomationProperties.AutomationId="ApplyShortcut" Style="{StaticResource PrimaryButton}" Margin="0"/>
+                         AutomationProperties.Name="Combinación del atajo global" FontSize="14" FontWeight="SemiBold"/>
+                <Button Grid.Column="3" x:Name="ApplyShortcutButton" Content="Aplicar" Click="ApplyShortcut" IsEnabled="False"
+                        AutomationProperties.AutomationId="ApplyShortcut" Style="{StaticResource PrimaryButton}" Margin="0" Padding="12,7"/>
               </Grid>
-              <TextBlock Text="{Binding ShortcutStatus}" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,8,0,0"
-                         AutomationProperties.AutomationId="ShortcutStatus"
-                         automation:AutomationProperties.LiveSetting="Polite"/>
+              <Border Height="1" Background="{DynamicResource LineSubtle}" Margin="0,10"/>
+
+              <!-- Row: Continuous Recording Shortcut -->
+              <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="165"/>
+                  <ColumnDefinition Width="8"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                  <TextBlock Text="Grabación continua (iniciar / detener)" Style="{StaticResource SettingTitle}"/>
+                  <TextBlock Text="Haz clic en el campo y presiona tu combinación para grabar sin límite fijo." Style="{StaticResource SettingDesc}"/>
+                </StackPanel>
+                <TextBox Grid.Column="1" x:Name="RecordingShortcutInput" IsReadOnly="True" PreviewKeyDown="CaptureRecordingShortcut" Margin="0"
+                         Background="{DynamicResource Canvas}" BorderBrush="#333344" HorizontalContentAlignment="Center"
+                         Tag="{Binding RecordingShortcutLabel}"
+                         AutomationProperties.Name="Atajo de grabación continua" FontSize="14" FontWeight="SemiBold"/>
+                <Button Grid.Column="3" Content="Aplicar" Click="ApplyRecordingShortcut" Margin="0" Padding="12,7"/>
+              </Grid>
             </StackPanel>
           </Border>
 
-          <!-- Windows Startup & System Tray -->
+          <!-- Windows Startup, Tray & Overlay -->
           <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
             <StackPanel>
-              <TextBlock Text="Grabación y estado en pantalla" Style="{StaticResource SectionTitle}"/>
-              <TextBlock Text="Atajo global para iniciar o finalizar una grabación con el búfer activo." Style="{StaticResource SettingDesc}" Margin="0,6,0,8"/>
-              <DockPanel>
-                <Button DockPanel.Dock="Right" Content="Aplicar" Click="ApplyRecordingShortcut" Margin="10,0,0,0"/>
-                <TextBox x:Name="RecordingShortcutInput" IsReadOnly="True" PreviewKeyDown="CaptureRecordingShortcut"
-                         AutomationProperties.Name="Atajo de grabación continua"/>
-              </DockPanel>
-              <CheckBox Content="Mostrar indicador sobre el juego" IsChecked="{Binding ShowCaptureOverlay}" Margin="0,12,0,4"/>
-              <TextBlock Text="Indicador sin interacción para ventanas y pantalla completa sin bordes. La pantalla completa exclusiva puede ocultarlo. No usa inyección en juegos." Style="{StaticResource SettingDesc}"/>
-            </StackPanel>
-          </Border>
-          <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
-            <StackPanel>
-              <TextBlock Text="Recuperar captura interrumpida" Style="{StaticResource SectionTitle}"/>
-              <TextBlock Text="{Binding RecoveryStatus}" Style="{StaticResource SettingDesc}" Margin="0,8,0,8" AutomationProperties.LiveSetting="Polite"/>
-              <Button Content="Recuperar segmentos disponibles" Command="{Binding RecoverMediaCommand}" HorizontalAlignment="Left"
-                      AutomationProperties.AutomationId="RecoverInterruptedMedia"/>
-            </StackPanel>
-          </Border>
-          <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
-            <StackPanel>
-              <TextBlock Text="Integración con Windows" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+              <TextBlock Text="Windows y superposición" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+
+              <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                  <TextBlock Text="Mostrar indicador discreto sobre el juego" Style="{StaticResource SettingTitle}"/>
+                  <TextBlock Text="Estado sin interacción ni hooks para ventanas y pantalla completa sin bordes." Style="{StaticResource SettingDesc}"/>
+                </StackPanel>
+                <CheckBox Grid.Column="1" IsChecked="{Binding ShowCaptureOverlay}" Style="{StaticResource ToggleSwitch}"
+                          AutomationProperties.Name="Mostrar indicador sobre el juego"/>
+              </Grid>
+              <Border Height="1" Background="{DynamicResource LineSubtle}" Margin="0,10"/>
 
               <Grid Margin="0,4">
                 <Grid.ColumnDefinitions>
@@ -438,6 +515,16 @@
                 <CheckBox Grid.Column="1" IsChecked="{Binding MinimizeToTray}" Style="{StaticResource ToggleSwitch}"
                           AutomationProperties.Name="Mantener en la bandeja al cerrar"/>
               </Grid>
+              <Border Height="1" Background="{DynamicResource LineSubtle}" Margin="0,10"/>
+
+              <DockPanel Margin="0,2,0,0">
+                <Button DockPanel.Dock="Right" Content="Recuperar segmentos" Command="{Binding RecoverMediaCommand}" Margin="12,0,0,0" Padding="10,6" MinHeight="30"
+                        AutomationProperties.AutomationId="RecoverInterruptedMedia"/>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="Recuperar captura interrumpida" Style="{StaticResource SettingTitle}"/>
+                  <TextBlock Text="{Binding RecoveryStatus}" Style="{StaticResource SettingDesc}" AutomationProperties.LiveSetting="Polite"/>
+                </StackPanel>
+              </DockPanel>
             </StackPanel>
           </Border>
 
